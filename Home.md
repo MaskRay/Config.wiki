@@ -36,6 +36,13 @@ cmake -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXE_LINKER_FLAGS=-Wl,--gdb-index
 cmake -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=On -DCMAKE_CXX_COMPILER=clang++-4.0 -DCMAKE_C_COMPILER=clang-4.0 -DBUILD_SHARED_LIBS=On -DLLVM_CCACHE_BUILD=On -DLLVM_ENABLE_LLD=On -DLLVM_USE_SPLIT_DWARF=On -DLLVM_OPTIMIZED_TABLEGEN=On -DLLVM_USE_SANITIZER=Memory -Bmsan -H. -DLLVM_INCLUDE_GO_TESTS=OFF -DLLVM_INCLUDE_DOCS=OFF -DLLVM_TARGETS_TO_BUILD=X86
 ```
 
+## musl
+
+```zsh
+mkdir debug; cd debug
+../configure --enable-optimize=no --enable-debug --prefix=~/.local/stow/musl
+```
+
 ## radare2
 
 ```zsh
