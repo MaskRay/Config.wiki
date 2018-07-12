@@ -59,3 +59,9 @@ CC=clang CXX=clang++ LDFLAGS=-fuse-ld=lld meson . debug --buildtype=debug --pref
 ## release
 CC=clang CXX=clang++ LDFLAGS=-fuse-ld=lld meson . release --buildtype=release --prefix ~/.config/radare2/release
 ```
+
+```zsh
+mkdir -p ~/.local/share/radare2/cons
+cd ~/.local/share/radare2/cons
+ln -s ~/Dev/Bin/radare2/libr/cons/d/monokai
+```
