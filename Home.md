@@ -5,9 +5,20 @@ cd Config
 ./deploy.bash
 ```
 
-## doom-emacs
+## Emacs
 
+```zsh
+mkdir -p ~/Dev/Emacs
+cd ~/Dev/Emacs
+git clone https://github.com/emacs-mirror/emacs
+cd emacs
+./autogen.sh
+mkdir Release; cd Release
+../configure --with-modules --with-xml2 CFLAGS='-O3 -march=native' LDFLAGS=-fuse-ld=lld
+make -j
 ```
+
+```zsh
 git clone --branch=develop https://github.com/hlissner/doom-emacs ~/.emacs.d
 ```
 
