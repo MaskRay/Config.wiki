@@ -49,13 +49,11 @@ cmake -G Ninja -DCMAKE_BUILD_TYPE=MinSizeRel -DCMAKE_CXX_COMPILER=clang++ -DCMAK
 cmake -H. -BStable -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=On -DCMAKE_CXX_COMPILER=clang++-4.0 -DCMAKE_C_COMPILER=clang-4.0 -DLLVM_ENABLE_LLD=On
 ninja -C Stable clang lld
 # workstation Release
-LLVM=$(realpath ~/llvm)
-cmake -H. -BRelease -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=On -DCMAKE_CXX_COMPILER=$LLVM/Stable/bin/clang++ -DCMAKE_C_COMPILER=$LLVM/Stable/bin/clang -DLLVM_ENABLE_LLD=On -DBUILD_SHARED_LIBS=On
+cmake -H. -BRelease -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=On -DCMAKE_CXX_COMPILER=~/llvm/Stable/bin/clang++ -DCMAKE_C_COMPILER=~/llvm/Stable/bin/clang -DLLVM_ENABLE_LLD=On -DBUILD_SHARED_LIBS=On
 # workstation Debug
-LLVM=$(realpath ~/llvm)
-cmake -H. -BDebug -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXE_LINKER_FLAGS=-Wl,--gdb-index -DCMAKE_EXPORT_COMPILE_COMMANDS=On -DCMAKE_CXX_COMPILER=$LLVM/Stable/bin/clang++ -DCMAKE_C_COMPILER=$LLVM/Stable/bin/clang -DBUILD_SHARED_LIBS=On -DLLVM_ENABLE_LLD=On -DLLVM_USE_SPLIT_DWARF=On -DLLVM_OPTIMIZED_TABLEGEN=On
+cmake -H. -BDebug -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXE_LINKER_FLAGS=-Wl,--gdb-index -DCMAKE_EXPORT_COMPILE_COMMANDS=On -DCMAKE_CXX_COMPILER=~/llvm/Stable/bin/clang++ -DCMAKE_C_COMPILER=~/llvm/Stable/bin/clang -DBUILD_SHARED_LIBS=On -DLLVM_ENABLE_LLD=On -DLLVM_USE_SPLIT_DWARF=On -DLLVM_OPTIMIZED_TABLEGEN=On
 # workstation Debug Memory
-cmake -H. -BMSAN -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=On -DCMAKE_CXX_COMPILER=$LLVM/Stable/bin/clang++ -DCMAKE_C_COMPILER=$LLVM/Stable/bin/clang -DBUILD_SHARED_LIBS=On -DLLVM_ENABLE_LLD=On -DLLVM_USE_SPLIT_DWARF=On -DLLVM_OPTIMIZED_TABLEGEN=On -DLLVM_USE_SANITIZER=Memory -DLLVM_INCLUDE_GO_TESTS=OFF -DLLVM_INCLUDE_DOCS=OFF -DLLVM_TARGETS_TO_BUILD=X86
+cmake -H. -BMSAN -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=On -DCMAKE_CXX_COMPILER=~/llvm/Stable/bin/clang++ -DCMAKE_C_COMPILER=~/llvm/Stable/bin/clang -DBUILD_SHARED_LIBS=On -DLLVM_ENABLE_LLD=On -DLLVM_USE_SPLIT_DWARF=On -DLLVM_OPTIMIZED_TABLEGEN=On -DLLVM_USE_SANITIZER=Memory -DLLVM_INCLUDE_GO_TESTS=OFF -DLLVM_INCLUDE_DOCS=OFF -DLLVM_TARGETS_TO_BUILD=X86
 ```
 
 ## musl
@@ -69,12 +67,11 @@ mkdir debug; cd debug
 
 ```zsh
 ## asan
-LLVM=$(realpath ~/llvm)
-CC=$LLVM/Stable/bin/clang CXX=$LLVM/Stable/bin/clang++ CFLAGS='-fsanitize=address,undefined -gsplit-dwarf' LDFLAGS='-fuse-ld=lld' meson . asan --buildtype=debug --prefix ~/.config/radare2/asan -Db_lundef=false
+CC=~/llvm/Stable/bin/clang CXX=~/llvm/Stable/bin/clang++ CFLAGS='-fsanitize=address,undefined -gsplit-dwarf' LDFLAGS='-fuse-ld=lld' meson . asan --buildtype=debug --prefix ~/.config/radare2/asan -Db_lundef=false
 ## debug
-CC=$LLVM/Stable/bin/clang CXX=$LLVM/Stable/bin/clang++ CFLAGS=-gsplit-dwarf LDFLAGS=-fuse-ld=lld meson . debug --buildtype=debug --prefix ~/.config/radare2/debug
+CC=~/llvm/Stable/bin/clang CXX=~/llvm/Stable/bin/clang++ CFLAGS=-gsplit-dwarf LDFLAGS=-fuse-ld=lld meson . debug --buildtype=debug --prefix ~/.config/radare2/debug
 ## release
-CC=$LLVM/Stable/bin/clang CXX=$LLVM/Stable/bin/clang++ LDFLAGS=-fuse-ld=lld meson . release --buildtype=release --prefix ~/.config/radare2/release
+CC=~/llvm/Stable/bin/clang CXX=~/llvm/Stable/bin/clang++ LDFLAGS=-fuse-ld=lld meson . release --buildtype=release --prefix ~/.config/radare2/release
 ```
 
 ```zsh
