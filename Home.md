@@ -29,12 +29,16 @@ git clone --branch=develop https://github.com/hlissner/doom-emacs ~/.emacs.d
 LLVM=$(realpath ~/llvm)
 cmake -H. -BRelease -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=$LLVM/Stable/bin/clang++ -DCMAKE_CXX_FLAGS=-gsplit-dwarf -DCMAKE_EXE_LINKER_FLAGS='-fuse-ld=lld' -DCMAKE_EXPORT_COMPILE_COMMANDS=On -DSYSTEM_CLANG=On -DCMAKE_PREFIX_PATH="$LLVM/Release;$LLVM/Release/tools/clang;$LLVM;$LLVM/tools/clang"
 
-# Debug build with bundled clang+llvm downloaded from releases.llvm.org
-cmake -H. -BDebug -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_CXX_LINK_FLAGS='-fuse-ld=lld -Wl,-export-dynamic' -DCMAKE_EXPORT_COMPILE_COMMANDS=On
-
 # Debug build with local clang
 LLVM=$(realpath ~/llvm)
 cmake -H. -BDebug -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=$LLVM/Stable/bin/clang++ -DCMAKE_CXX_FLAGS=-gsplit-dwarf -DCMAKE_EXE_LINKER_FLAGS='-fuse-ld=lld -Wl,--gdb-index' -DCMAKE_EXPORT_COMPILE_COMMANDS=On -DSYSTEM_CLANG=On -DCMAKE_PREFIX_PATH="$LLVM/Release;$LLVM/Release/tools/clang;$LLVM;$LLVM/tools/clang"
+
+# Debug+ASAN build with local clang
+LLVM=$(realpath ~/llvm)
+cmake -H. -BASAN -G Ninja -DASAN=on -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=$LLVM/Stable/bin/clang++ -DCMAKE_CXX_LINK_FLAGS=-fuse-ld=lld -DCMAKE_EXPORT_COMPILE_COMMANDS=On -DSYSTEM_CLANG=On -DCMAKE_PREFIX_PATH="$LLVM/Release;$LLVM/Release/tools/clang;$LLVM;$LLVM/tools/clang"
+
+# Debug build with bundled clang+llvm downloaded from releases.llvm.org
+cmake -H. -BDebug -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_CXX_LINK_FLAGS='-fuse-ld=lld -Wl,-export-dynamic' -DCMAKE_EXPORT_COMPILE_COMMANDS=On
 ```
 
 * Faster linking: `-gsplit-dwarf`, `-fuse-ld=lld`
@@ -89,4 +93,39 @@ radare2-regressions:
 
 ```zsh
 export PKG_CONFIG_PATH=~/.config/radare2/release/lib/x86_64-linux-gnu/pkgconfig
+```
+
+radare2-extras:
+
+```
+# R2_CFLAGS for r_asm.h
+# R2PM_PREFIX for correct -Wl,-R
+PKG_CONFIG_PATH=~/.local/lib/pkgconfig R2_CFLAGS=-I$HOME/.config/radare2/release/include/libr R2PM_PREFIX=~/Dev/Bin/keystone/Release/llvm make -C keystone
+
+cp Release/keystone.pc ~/.local/lib/pkgconfig/
+# Edit libdir and includedir in keystone.pc
+
+cd ~/.local/share/radare2/plugins
+for i in ~/Dev/Bin/radare2-extras/keystone/*.so; do ln -s $i; done
+```
+
+keystone:
+
+```zsh
+cd ~/Dev/Bin
+git clone https://github.com/keystone-engine/keystone
+cd keystone
+mkdir Release; cd Release
+../make-lib.sh
+# Modify Release/keystone.pc
+# Release/llvm/lib/libkeystone.so
+```
+
+## wabt
+
+```zsh
+git clone https://github.com/WebAssembly/wabt
+
+cmake -G Ninja -H. -Bout/clang/Release -DCMAKE_C_COMPILER=~/llvm/Stable/bin/clang -DCMAKE_CXX_COMPILER=~/llvm/Stable/bin/clang++ -DCMAKE_BUILD_TYPE=Release
+cmake --build out/clang/Release
 ```
