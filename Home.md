@@ -74,6 +74,14 @@ cmake -H. -BASAN -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMAN
 cmake -H. -BMSAN -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=On -DCMAKE_CXX_COMPILER=~/llvm/Stable/bin/clang++ -DCMAKE_C_COMPILER=~/llvm/Stable/bin/clang -DBUILD_SHARED_LIBS=On -DLLVM_ENABLE_LLD=On -DLLVM_USE_SPLIT_DWARF=On -DLLVM_OPTIMIZED_TABLEGEN=On -DLLVM_USE_SANITIZER=Memory -DLLVM_INCLUDE_GO_TESTS=OFF -DLLVM_INCLUDE_DOCS=OFF -DLLVM_TARGETS_TO_BUILD=X86
 ```
 
+## binutils-gdb
+
+```
+mkdir debug; cd debug
+../configure --disable-gas --disable-gdb --disable-gprof --enable-binutils --enable-ld --enable-gold --enable-plugins --without-guile CFLAGS='-O0 -g' CXXFLAGS='-O0 -g'
+bear make -j
+```
+
 ## musl
 
 ```zsh
