@@ -7,6 +7,8 @@ cd Config
 
 ## Emacs
 
+`sudo apt install libjansson-dev` => `--with-json` (default) => native `json-parse-string`
+
 ```zsh
 mkdir -p ~/Dev/Emacs
 cd ~/Dev/Emacs
