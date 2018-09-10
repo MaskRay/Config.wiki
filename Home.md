@@ -78,9 +78,12 @@ cmake -H. -BMSAN -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMAN
 
 ## binutils-gdb
 
+https://sourceware.org/git/?p=binutils-gdb.git;a=summary
+
+as + binutils + ld + gold
 ```
 mkdir debug; cd debug
-../configure --disable-gas --disable-gdb --disable-gprof --enable-binutils --enable-ld --enable-gold --enable-plugins --without-guile CFLAGS='-O0 -g' CXXFLAGS='-O0 -g'
+../configure --enable-gas --disable-gdb --disable-gprof --enable-binutils --enable-ld --enable-gold --enable-plugins --without-guile CFLAGS='-O0 -g' CXXFLAGS='-O0 -g'
 bear make -j
 ```
 
