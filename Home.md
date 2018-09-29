@@ -76,6 +76,11 @@ cmake -H. -BASAN -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMAN
 cmake -H. -BMSAN -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=On -DCMAKE_CXX_COMPILER=~/llvm/Stable/bin/clang++ -DCMAKE_C_COMPILER=~/llvm/Stable/bin/clang -DBUILD_SHARED_LIBS=On -DLLVM_ENABLE_LLD=On -DLLVM_USE_SPLIT_DWARF=On -DLLVM_OPTIMIZED_TABLEGEN=On -DLLVM_USE_SANITIZER=Memory -DLLVM_INCLUDE_GO_TESTS=OFF -DLLVM_INCLUDE_DOCS=OFF -DLLVM_TARGETS_TO_BUILD=X86
 ```
 
+* `-DBUILD_SHARED_LIBS` for building `libLLVM*.so` `libclang*.so` instead of `libLLVM*.a` `libclang*.a`
+* `-DLLVM_ENABLE_LLD` for faster linking
+* `-DLLVM_USE_SPLIT_DWARF` faster linking for `Debug` `RelWithDebInfo`. Don't use it in `Release` (`-gsplit-dwarf` implies `-gmlt` on Linux, which is wasteful if you don't need debug info)
+* `-Wl,--gdb-index` for speeding up gdb
+
 ## binutils-gdb
 
 https://sourceware.org/git/?p=binutils-gdb.git;a=summary
