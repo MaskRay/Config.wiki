@@ -26,7 +26,7 @@ git clone --branch=develop https://github.com/hlissner/doom-emacs ~/.emacs.d
 
 ## ccls
 
-If you compile with local clang+llvm, `ninja clangIndex clangTooling` should be sufficient.
+If you compile with local clang+llvm, `ninja clangFormat clangIndex clangTooling` should be sufficient.
 
 ```zsh
 # link against local clang to leverage latest features
