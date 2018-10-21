@@ -96,7 +96,29 @@ bear make -j
 
 ```zsh
 mkdir debug; cd debug
-../configure --enable-optimize=no --enable-debug --prefix=~/.local/stow/musl
+../configure --enable-optimize=no --enable-debug --prefix=~/.local/stow/musl CFLAGS=-fuse-ld=lld
+# CFLAGS=-mlong-double-64 on powerpc64le
+```
+
+```
+# ~/Dev/Bin/musl-gcc.specs
+*cpp_options:
+-nostdinc -isystem $HOME/musl/include -isystem $HOME/musl/arch/x86_64 -isystem $HOME/musl/arch/generic -isystem $HOME/musl/debug/obj/include -isystem include%s %(old_cpp_options)
+```
+
+### libc-test
+
+```zsh
+git clone git://repo.or.cz/libc-test.git
+cd libc-test
+```
+
+```
+# config.mak
+CFLAGS += -specs ~/Dev/Bin/musl-gcc.specs
+LDFLAGS += -specs ~/Dev/Bin/musl-gcc.specs
+
+# config.mak.def minus glibc
 ```
 
 ## radare2
