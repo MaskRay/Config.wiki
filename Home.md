@@ -65,7 +65,7 @@ mkdir build; cd build
 cmake -G Ninja -DCMAKE_BUILD_TYPE=MinSizeRel -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_C_COMPILER=clang -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DBUILD_SHARED_LIBS=ON -DLLVM_ENABLE_LLD=ON -DLLVM_INCLUDE_EXAMPLES=OFF -DLLVM_INCLUDE_GO_TESTS=OFF -DLLVM_INCLUDE_DOCS=OFF -DLLVM_TARGETS_TO_BUILD=X86 -DLLVM_USE_SPLIT_DWARF=On -DLLVM_OPTIMIZED_TABLEGEN=On -Brelease -H.
 # workstation Stable
 cmake -H. -BStable -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=clang++-4.0 -DCMAKE_C_COMPILER=clang-4.0 -DLLVM_ENABLE_LLD=On
-ninja -C Stable clang lld compiler-rt-headers asan ubsan
+ninja -C Stable clang lld compiler-rt-headers asan msan profile ubsan
 # workstation Release
 cmake -H. -BRelease -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=On -DCMAKE_CXX_COMPILER=~/llvm/Stable/bin/clang++ -DCMAKE_C_COMPILER=~/llvm/Stable/bin/clang -DLLVM_ENABLE_LLD=On -DBUILD_SHARED_LIBS=On
 # workstation Debug
