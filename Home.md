@@ -54,8 +54,16 @@ cmake -H. -BDebug -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=clang++
 ## glibc
 
 ```zsh
-mkdir build; cd build
-../configure --prefix=/tmp/opt/glibc
+mkdir Debug; cd Debug
+../configure --prefix=/tmp/opt/glibc CFLAGS='-g3 -O2'
+```
+
+## Linux
+
+```zsh
+wget 'https://git.archlinux.org/svntogit/packages.git/plain/trunk/config?h=packages/linux' -O .config
+yes '' | make config
+bear make -j bzImage modules
 ```
 
 ## llvm
@@ -69,11 +77,11 @@ ninja -C Stable clang lld compiler-rt-headers asan msan profile ubsan
 # workstation Release
 cmake -H. -BRelease -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=On -DCMAKE_CXX_COMPILER=~/llvm/Stable/bin/clang++ -DCMAKE_C_COMPILER=~/llvm/Stable/bin/clang -DLLVM_ENABLE_LLD=On -DBUILD_SHARED_LIBS=On
 # workstation Debug
-cmake -H. -BDebug -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXE_LINKER_FLAGS=-Wl,--gdb-index -DCMAKE_SHARED_LINKER_FLAGS=-Wl,--gdb-index -DCMAKE_EXPORT_COMPILE_COMMANDS=On -DCMAKE_CXX_COMPILER=~/llvm/Stable/bin/clang++ -DCMAKE_C_COMPILER=~/llvm/Stable/bin/clang -DBUILD_SHARED_LIBS=On -DLLVM_ENABLE_LLD=On -DLLVM_USE_SPLIT_DWARF=On -DLLVM_OPTIMIZED_TABLEGEN=On
+cmake -H. -BDebug -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXE_LINKER_FLAGS=-Wl,--gdb-index -DCMAKE_SHARED_LINKER_FLAGS=-Wl,--gdb-index -DCMAKE_EXPORT_COMPILE_COMMANDS=On -DCMAKE_CXX_COMPILER=~/llvm/Stable/bin/clang++ -DCMAKE_C_COMPILER=~/llvm/Stable/bin/clang -DBUILD_SHARED_LIBS=On -DLLVM_ENABLE_LLD=On -DLLVM_TABLEGEN=~/llvm/Stable/bin/llvm-tblgen -DLLVM_USE_SPLIT_DWARF=On -DCLANG_TABLEGEN=~/llvm/Stable/bin/clang-tblgen
 # workstation Debug asan
-cmake -H. -BASAN -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=On -DCMAKE_CXX_COMPILER=~/llvm/Stable/bin/clang++ -DCMAKE_C_COMPILER=~/llvm/Stable/bin/clang -DBUILD_SHARED_LIBS=On -DLLVM_ENABLE_LLD=On -DLLVM_USE_SPLIT_DWARF=On -DLLVM_OPTIMIZED_TABLEGEN=On -DLLVM_USE_SANITIZER=Address -DLLVM_INCLUDE_GO_TESTS=OFF -DLLVM_INCLUDE_DOCS=OFF -DLLVM_TARGETS_TO_BUILD=X86
+cmake -H. -BASAN -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=On -DCMAKE_CXX_COMPILER=~/llvm/Stable/bin/clang++ -DCMAKE_C_COMPILER=~/llvm/Stable/bin/clang -DBUILD_SHARED_LIBS=On -DLLVM_ENABLE_LLD=On -DLLVM_USE_SPLIT_DWARF=On -DLLVM_USE_SANITIZER=Address -DLLVM_INCLUDE_GO_TESTS=OFF -DLLVM_INCLUDE_DOCS=OFF -DLLVM_TABLEGEN=~/llvm/Stable/bin/llvm-tblgen -DLLVM_TARGETS_TO_BUILD=X86 -DCLANG_TABLEGEN=~/llvm/Stable/bin/clang-tblgen
 # workstation Debug msan
-cmake -H. -BMSAN -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=On -DCMAKE_CXX_COMPILER=~/llvm/Stable/bin/clang++ -DCMAKE_C_COMPILER=~/llvm/Stable/bin/clang -DBUILD_SHARED_LIBS=On -DLLVM_ENABLE_LLD=On -DLLVM_USE_SPLIT_DWARF=On -DLLVM_OPTIMIZED_TABLEGEN=On -DLLVM_USE_SANITIZER=Memory -DLLVM_INCLUDE_GO_TESTS=OFF -DLLVM_INCLUDE_DOCS=OFF -DLLVM_TARGETS_TO_BUILD=X86
+cmake -H. -BMSAN -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=On -DCMAKE_CXX_COMPILER=~/llvm/Stable/bin/clang++ -DCMAKE_C_COMPILER=~/llvm/Stable/bin/clang -DBUILD_SHARED_LIBS=On -DLLVM_ENABLE_LLD=On -DLLVM_USE_SPLIT_DWARF=On -DLLVM_USE_SANITIZER=Memory -DLLVM_INCLUDE_GO_TESTS=OFF -DLLVM_INCLUDE_DOCS=OFF -DLLVM_TABLEGEN=~/llvm/Stable/bin/llvm-tblgen -DLLVM_TARGETS_TO_BUILD=X86 -DCLANG_TABLEGEN=~/llvm/Stable/bin/clang-tblgen
 ```
 
 * `-DBUILD_SHARED_LIBS` for building `libLLVM*.so` `libclang*.so` instead of `libLLVM*.a` `libclang*.a`
@@ -126,29 +134,29 @@ LDFLAGS += -specs ~/Dev/Bin/musl-gcc.specs
 ## radare2
 
 ```zsh
-## asan
-CC=~/llvm/Stable/bin/clang CXX=~/llvm/Stable/bin/clang++ CFLAGS='-fsanitize=address,undefined -gsplit-dwarf' LDFLAGS='-fuse-ld=lld' meson . asan --buildtype=debug --prefix ~/.config/radare2/asan -Db_lundef=false
-## debug
-CC=~/llvm/Stable/bin/clang CXX=~/llvm/Stable/bin/clang++ CFLAGS=-gsplit-dwarf LDFLAGS=-fuse-ld=lld meson . debug --buildtype=debug --prefix ~/.config/radare2/debug
-## release
-CC=~/llvm/Stable/bin/clang CXX=~/llvm/Stable/bin/clang++ LDFLAGS=-fuse-ld=lld meson . release --buildtype=release --prefix ~/.config/radare2/release
+## ASAN
+CC=~/llvm/Stable/bin/clang CXX=~/llvm/Stable/bin/clang++ CFLAGS='-fsanitize=address,undefined -gsplit-dwarf' LDFLAGS='-fuse-ld=lld' meson . ASAN --buildtype=debug --prefix ~/.config/radare2/ASAN -Db_lundef=false
+## Debug
+CC=~/llvm/Stable/bin/clang CXX=~/llvm/Stable/bin/clang++ CFLAGS=-gsplit-dwarf LDFLAGS=-fuse-ld=lld meson . Debug --buildtype=debug --prefix ~/.config/radare2/Debug
+## Release
+CC=~/llvm/Stable/bin/clang CXX=~/llvm/Stable/bin/clang++ LDFLAGS=-fuse-ld=lld meson . Release --buildtype=release --prefix ~/.config/radare2/Release
 ```
 
 ```zsh
 mkdir -p ~/.local/share/radare2
 cd ~/.local/share/radare2
 ln -s ~/Dev/Bin/radare2/libr/cons/d cons
-ln -s ~/Dev/Bin/radare2/release/libr/anal/d anal
-ln -s ~/Dev/Bin/radare2/release/libr/asm/d asm
-ln -s ~/Dev/Bin/radare2/release/libr/bin/d bin
-ln -s ~/Dev/Bin/radare2/release/libr/flag/d flag
-ln -s ~/Dev/Bin/radare2/release/libr/syscall/d syscall
+ln -s ~/Dev/Bin/radare2/Release/libr/anal/d anal
+ln -s ~/Dev/Bin/radare2/Release/libr/asm/d asm
+ln -s ~/Dev/Bin/radare2/Release/libr/bin/d bin
+ln -s ~/Dev/Bin/radare2/Release/libr/flag/d flag
+ln -s ~/Dev/Bin/radare2/Release/libr/syscall/d syscall
 ```
 
 radare2-regressions:
 
 ```zsh
-export PKG_CONFIG_PATH=~/.config/radare2/release/lib/x86_64-linux-gnu/pkgconfig
+export PKG_CONFIG_PATH=~/.config/radare2/Release/lib/x86_64-linux-gnu/pkgconfig
 ```
 
 radare2-extras:
@@ -156,7 +164,7 @@ radare2-extras:
 ```
 # R2_CFLAGS for r_asm.h
 # R2PM_PREFIX for correct -Wl,-R
-PKG_CONFIG_PATH=~/.local/lib/pkgconfig R2_CFLAGS=-I$HOME/.config/radare2/release/include/libr R2PM_PREFIX=~/Dev/Bin/keystone/Release/llvm make -C keystone
+PKG_CONFIG_PATH=~/.local/lib/pkgconfig R2_CFLAGS=-I$HOME/.config/radare2/Release/include/libr R2PM_PREFIX=~/Dev/Bin/keystone/Release/llvm make -C keystone
 
 cp Release/keystone.pc ~/.local/lib/pkgconfig/
 # Edit libdir and includedir in keystone.pc
