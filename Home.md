@@ -68,14 +68,26 @@ bear make -j bzImage modules
 
 ## llvm
 
+One build, for laptop:
+
 ```zsh
 # laptop: -DLLVM_TARGETS_TO_BUILD=X86 ; for ccls
-cmake -G Ninja -DCMAKE_BUILD_TYPE=MinSizeRel -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_C_COMPILER=clang -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DBUILD_SHARED_LIBS=ON -DLLVM_ENABLE_LLD=ON -DLLVM_INCLUDE_EXAMPLES=OFF -DLLVM_INCLUDE_GO_TESTS=OFF -DLLVM_INCLUDE_DOCS=OFF -DLLVM_TARGETS_TO_BUILD=X86 -DLLVM_USE_SPLIT_DWARF=On -DLLVM_OPTIMIZED_TABLEGEN=On -Brelease -H.
-# workstation Stable
-cmake -H. -BStable -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=clang++-4.0 -DCMAKE_C_COMPILER=clang-4.0 -DLLVM_ENABLE_LLD=On
+cmake -G Ninja -DCMAKE_BUILD_TYPE=MinSizeRel -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_C_COMPILER=clang -DBUILD_SHARED_LIBS=ON -DLLVM_ENABLE_LLD=ON -DLLVM_INCLUDE_EXAMPLES=OFF -DLLVM_INCLUDE_GO_TESTS=OFF -DLLVM_INCLUDE_DOCS=OFF -DLLVM_TARGETS_TO_BUILD=X86 -DLLVM_OPTIMIZED_TABLEGEN=On -Brelease -H.
+```
+
+For workstation:
+
+```zsh
+# 0a) Collect profile and build -fprofile-instr-use= optimized clang
+utils/collect_and_build_with_pgo.py --cmake-extra-arg LLVM_INCLUDE_GO_TESTS=OFF
+ln -sT out/optimized Stable
+# 0b)
+cmake -H. -BStable -G Ninja -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_LLD=On
+
 ninja -C Stable clang lld compiler-rt-headers asan msan profile ubsan
+
 # workstation Release
-cmake -H. -BRelease -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=On -DCMAKE_CXX_COMPILER=~/llvm/Stable/bin/clang++ -DCMAKE_C_COMPILER=~/llvm/Stable/bin/clang -DLLVM_ENABLE_LLD=On -DBUILD_SHARED_LIBS=On
+cmake -H. -BRelease -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=On -DCMAKE_CXX_COMPILER=~/llvm/Stable/bin/clang++ -DCMAKE_C_COMPILER=~/llvm/Stable/bin/clang -DBUILD_SHARED_LIBS=On -DLLVM_ENABLE_LLD=On -DLLVM_INCLUDE_GO_TESTS=OFF
 # workstation Debug
 cmake -H. -BDebug -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXE_LINKER_FLAGS=-Wl,--gdb-index -DCMAKE_SHARED_LINKER_FLAGS=-Wl,--gdb-index -DCMAKE_EXPORT_COMPILE_COMMANDS=On -DCMAKE_CXX_COMPILER=~/llvm/Stable/bin/clang++ -DCMAKE_C_COMPILER=~/llvm/Stable/bin/clang -DBUILD_SHARED_LIBS=On -DLLVM_ENABLE_LLD=On -DLLVM_TABLEGEN=~/llvm/Stable/bin/llvm-tblgen -DLLVM_USE_SPLIT_DWARF=On -DCLANG_TABLEGEN=~/llvm/Stable/bin/clang-tblgen
 # workstation Debug asan
@@ -87,6 +99,7 @@ cmake -H. -BMSAN -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMAN
 * `-DBUILD_SHARED_LIBS` for building `libLLVM*.so` `libclang*.so` instead of `libLLVM*.a` `libclang*.a`
 * `-DLLVM_ENABLE_LLD` for faster linking
 * `-DLLVM_USE_SPLIT_DWARF` faster linking for `Debug` `RelWithDebInfo`. Don't use it in `Release` (`-gsplit-dwarf` implies `-gmlt` on Linux, which is wasteful if you don't need debug info)
+* `-DLLVM_PARALLEL_LINK_JOBS=1` if memory is small
 * `-Wl,--gdb-index` for speeding up gdb
 
 ## binutils-gdb
