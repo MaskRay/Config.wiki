@@ -9,6 +9,8 @@ cd Config
 
 `sudo apt install libjansson-dev` => `--with-json` (default) => native `json-parse-string`
 
+`apt install libgif-dev libgtk-3-dev libgnutls28-dev libjpeg-dev libxpm-dev texinfo`
+
 ```zsh
 mkdir -p ~/Dev/Emacs
 cd ~/Dev/Emacs
@@ -21,7 +23,18 @@ make -j
 ```
 
 ```zsh
-git clone --branch=develop https://github.com/hlissner/doom-emacs ~/.emacs.d
+git clone --depth=1 --branch=develop https://github.com/hlissner/doom-emacs ~/.emacs.d
+```
+
+## Neovim
+
+`apt install libtool-bin pkg-config`
+
+```zsh
+git clone --depth=1 https://github.com/neovim/neovim ~/projects/neovim
+cd ~/projects/neovim
+make CMAKE_EXTRA_FLAGS=-DCMAKE_INSTALL_PREFIX=$HOME/.local
+make install
 ```
 
 ## ccls
