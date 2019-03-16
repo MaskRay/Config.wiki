@@ -104,7 +104,7 @@ LLVM_COMMON=(-GNinja -DCMAKE_CXX_COMPILER=$HOME/llvm/Stable/bin/clang++ -DCMAKE_
 # workstation Release
 cmake -H. -BRelease -DCMAKE_BUILD_TYPE=Release ${LLVM_COMMON}
 # workstation Debug
-cmake -H. -BDebug -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXE_LINKER_FLAGS=-Wl,--gdb-index -DCMAKE_SHARED_LINKER_FLAGS=-Wl,--gdb-index -DCMAKE_EXPORT_COMPILE_COMMANDS=On -DLLVM_OPTIMIZED_TABLEGEN=On ${LLVM_COMMON}
+cmake -H. -BDebug -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXE_LINKER_FLAGS=-Wl,--gdb-index -DCMAKE_SHARED_LINKER_FLAGS=-Wl,--gdb-index -DCMAKE_EXPORT_COMPILE_COMMANDS=On -DLLVM_OPTIMIZED_TABLEGEN=On -DLLVM_USE_SPLIT_DWARF=On ${LLVM_COMMON}
 # workstation Debug asan
 cmake -H. -BASAN -DCMAKE_BUILD_TYPE=Debug -DLLVM_OPTIMIZED_TABLEGEN=On -DLLVM_USE_SPLIT_DWARF=On -DLLVM_USE_SANITIZER=Address ${LLVM_COMMON}
 # workstation Debug msan
@@ -116,6 +116,13 @@ cmake -H. -BMSAN -DCMAKE_BUILD_TYPE=Debug -DLLVM_OPTIMIZED_TABLEGEN=On -DLLVM_US
 * `-DLLVM_USE_SPLIT_DWARF` faster linking for `Debug` `RelWithDebInfo`. Don't use it in `Release` (`-gsplit-dwarf` implies `-gmlt` on Linux, which is wasteful if you don't need debug info)
 * `-DLLVM_PARALLEL_LINK_JOBS=1` if memory is small
 * `-Wl,--gdb-index` for speeding up gdb
+
+### [gllvm](https://github.com/SRI-CSL/gllvm)
+
+```zsh
+export LLVM_COMPILER_PATH=~/llvm/Release/bin
+cmake -GNinja -H. -BGLLVM -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=gclang -DCMAKE_CXX_COMPILER=gclang++ -DCMAKE_C_FLAGS='-Xclang -disable-llvm-passes' -DCMAKE_CXX_FLAGS='-Xclang -disable-llvm-passes'
+```
 
 ## binutils-gdb
 
@@ -220,4 +227,24 @@ git clone https://github.com/WebAssembly/wabt
 
 cmake -G Ninja -H. -Bout/clang/Release -DCMAKE_C_COMPILER=~/llvm/Stable/bin/clang -DCMAKE_CXX_COMPILER=~/llvm/Stable/bin/clang++ -DCMAKE_BUILD_TYPE=Release
 cmake --build out/clang/Release
+```
+
+## bpftrace
+
+`apt install clang-8 libclang-8-dev`
+
+bcc
+
+```zsh
+git clone https://github.com/iovisor/bcc; cd bcc
+cmake -GNinja -H. -BRelease -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=$HOME/llvm/Stable/bin/clang++ -DCMAKE_C_COMPILER=$HOME/llvm/Stable/bin/clang -DCMAKE_INSTALL_PREFIX=~/.local/stow/bcc -DLLVM_DIR=/usr/loca/llvm-7/cmake
+ninja -C Release install
+```
+
+bpftrace
+
+```zsh
+git clone https://github.com/iovisor/bpftrace; cd bpftrace
+cmake -H. -BDebug -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_COMPILER=~/llvm/Stable/bin/clang -DCMAKE_CXX_COMPILER=~/llvm/Stable/bin/clang++ -DCMAKE_EXPORT_COMPILE_COMMANDS=on -DLIBBCC_INCLUDE_DIRS=$HOME/.local/stow/bcc/include/bcc -DLIBBCC_LIBRARIES=~/.local/stow/bcc/lib/libbcc.so -DLLVM_DIR=/usr/lib/llvm-8/cmake
+cmake -H. -BRelease -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=~/llvm/Stable/bin/clang -DCMAKE_CXX_COMPILER=~/llvm/Stable/bin/clang++ -DLIBBCC_INCLUDE_DIRS=$HOME/.local/stow/bcc/include/bcc -DLIBBCC_LIBRARIES=~/.local/stow/bcc/lib/libbcc.so -DLLVM_DIR=/usr/lib/llvm-8/cmake
 ```
