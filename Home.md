@@ -44,14 +44,14 @@ If you compile with local clang+llvm, `ninja clangFormat clangIndex clangTooling
 ```zsh
 # link against local clang to leverage latest features
 LLVM=$(realpath ~/llvm)
-cmake -H. -BRelease -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=$LLVM/Stable/bin/clang++ -DCMAKE_CXX_FLAGS=-gsplit-dwarf -DCMAKE_EXE_LINKER_FLAGS='-fuse-ld=lld' -DCMAKE_EXPORT_COMPILE_COMMANDS=On -DCMAKE_PREFIX_PATH="$LLVM/Release;$LLVM/Release/tools/clang;$LLVM;$LLVM/tools/clang"
+cmake -H. -BRelease -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=$LLVM/Stable/bin/clang++ -DCMAKE_EXE_LINKER_FLAGS='-fuse-ld=lld' -DCMAKE_PREFIX_PATH="$LLVM/Release;$LLVM/Release/tools/clang;$LLVM;$LLVM/tools/clang"
 
 # Debug build with local clang
 LLVM=$(realpath ~/llvm)
-cmake -H. -BDebug -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=$LLVM/Stable/bin/clang++ -DCMAKE_CXX_FLAGS=-gsplit-dwarf -DCMAKE_EXE_LINKER_FLAGS='-fuse-ld=lld -Wl,--gdb-index' -DCMAKE_EXPORT_COMPILE_COMMANDS=On -DCMAKE_PREFIX_PATH="$LLVM/Release;$LLVM/Release/tools/clang;$LLVM;$LLVM/tools/clang"
+cmake -H. -BDebug -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=$LLVM/Stable/bin/clang++ -DCMAKE_CXX_FLAGS=-gsplit-dwarf=single -DCMAKE_EXE_LINKER_FLAGS='-fuse-ld=lld -Wl,--gdb-index' -DCMAKE_EXPORT_COMPILE_COMMANDS=On -DCMAKE_PREFIX_PATH="$LLVM/Release;$LLVM/Release/tools/clang;$LLVM;$LLVM/tools/clang"
 
 # Debug build with local Debug clang
-cmake -H. -BDebugClang -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=$LLVM/Stable/bin/clang++ -DCMAKE_CXX_FLAGS=-gsplit-dwarf -DCMAKE_EXE_LINKER_FLAGS='-fuse-ld=lld -Wl,--gdb-index' -DCMAKE_PREFIX_PATH="$LLVM/Debug;$LLVM/Debug/tools/clang;$LLVM;$LLVM/tools/clang"
+cmake -H. -BDebugClang -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=$LLVM/Stable/bin/clang++ -DCMAKE_CXX_FLAGS=-gsplit-dwarf=single -DCMAKE_EXE_LINKER_FLAGS='-fuse-ld=lld -Wl,--gdb-index' -DCMAKE_PREFIX_PATH="$LLVM/Debug;$LLVM/Debug/tools/clang;$LLVM;$LLVM/tools/clang"
 
 # Debug+ASAN build with local clang
 LLVM=$(realpath ~/llvm)
@@ -61,7 +61,7 @@ cmake -H. -BASAN -G Ninja -DASAN=on -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILE
 cmake -H. -BDebug -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_CXX_LINK_FLAGS='-fuse-ld=lld -Wl,-export-dynamic'
 ```
 
-* Faster linking: `-gsplit-dwarf`, `-fuse-ld=lld`
+* Faster linking: `-gsplit-dwarf=single`, `-fuse-ld=lld`
 * Function name in symbolizer: `-DCMAKE_CXX_LINK_FLAGS=-Wl,-export-dynamic`
 
 ## glibc
@@ -98,8 +98,10 @@ ln -sT out/optimized Stable
 cmake -H. -BStable -G Ninja -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_LLD=On
 
 ninja -C Stable clang lld compiler-rt-headers asan msan profile ubsan
+```
 
-LLVM_COMMON=(-GNinja -DCMAKE_CXX_COMPILER=$HOME/llvm/Stable/bin/clang++ -DCMAKE_C_COMPILER=$HOME/llvm/Stable/bin/clang -DBUILD_SHARED_LIBS=On -DLLVM_ENABLE_LLD=On -DLLVM_INCLUDE_GO_TESTS=OFF -DLLVM_INCLUDE_DOCS=OFF -DLLVM_INCLUDE_EXAMPLES=OFF -DLLDB_TEST_C_COMPILER=~/llvm/Stable/bin/clang -DLLDB_TEST_CXX_COMPILER=~/llvm/Stable/bin/clang++)
+```zsh
+LLVM_COMMON=(-GNinja -DCMAKE_CXX_COMPILER=$HOME/llvm/Stable/bin/clang++ -DCMAKE_C_COMPILER=$HOME/llvm/Stable/bin/clang -DBUILD_SHARED_LIBS=On -DLLVM_APPEND_VC_REV=OFF -DLLVM_ENABLE_LLD=On -DLLVM_INCLUDE_GO_TESTS=OFF -DLLVM_INCLUDE_DOCS=OFF -DLLVM_INCLUDE_EXAMPLES=OFF -DLLDB_TEST_C_COMPILER=~/llvm/Stable/bin/clang -DLLDB_TEST_CXX_COMPILER=~/llvm/Stable/bin/clang++)
 
 # workstation Release
 cmake -H. -BRelease -DCMAKE_BUILD_TYPE=Release ${LLVM_COMMON}
@@ -113,7 +115,7 @@ cmake -H. -BMSAN -DCMAKE_BUILD_TYPE=Debug -DLLVM_OPTIMIZED_TABLEGEN=On -DLLVM_US
 
 * `-DBUILD_SHARED_LIBS` for building `libLLVM*.so` `libclang*.so` instead of `libLLVM*.a` `libclang*.a`
 * `-DLLVM_ENABLE_LLD` for faster linking
-* `-DLLVM_USE_SPLIT_DWARF` faster linking for `Debug` `RelWithDebInfo`. Don't use it in `Release` (`-gsplit-dwarf` implies `-gmlt` on Linux, which is wasteful if you don't need debug info)
+* `-DLLVM_USE_SPLIT_DWARF` faster linking for `Debug` `RelWithDebInfo`. Don't use it for `Release`.
 * `-DLLVM_PARALLEL_LINK_JOBS=1` if memory is small
 * `-Wl,--gdb-index` for speeding up gdb
 
