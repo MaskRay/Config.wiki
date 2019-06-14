@@ -137,6 +137,10 @@ binutils + ld + gas + gdb + gold
 mkdir Debug; cd Debug
 ../configure --enable-binutils --enable-gas --enable-gdb --enable-gold --disable-gprof --enable-ld --enable-plugins --without-guile --prefix=~/.local/stow/gdb CFLAGS='-O0 -g' CXXFLAGS='-O0 -g'
 bear make -j
+
+## riscv
+mkdir riscv; cd riscv
+../configure --target riscv --enable-binutils --enable-gas --enable-gdb --enable-gold --disable-gprof --enable-ld --enable-plugins --without-guile CFLAGS='-O0 -g' CXXFLAGS='-O0 -g'
 ```
 
 ## musl
@@ -151,6 +155,13 @@ mkdir debug; cd debug
 # ~/Dev/Bin/musl-gcc.specs
 *cpp_options:
 -nostdinc -isystem $HOME/musl/include -isystem $HOME/musl/arch/x86_64 -isystem $HOME/musl/arch/generic -isystem $HOME/musl/debug/obj/include -isystem include%s %(old_cpp_options)
+```
+
+```zsh
+# powerpc
+../configure CROSS_COMPILE=powerpc-linux-gnu- LDFLAGS=-fuse-ld=gold CFLAGS=-mlong-double-64
+# riscv64
+../configure --target riscv64 CROSS_COMPILE=/home/maskray/.local/opt/riscv-none-gcc/8.2.0-2.2-20190521-0004/bin/riscv-none-embed- CFLAGS='-march=rv64imafdc -mabi=lp64d'
 ```
 
 ### libc-test
@@ -250,3 +261,5 @@ git clone https://github.com/iovisor/bpftrace; cd bpftrace
 cmake -H. -BDebug -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_COMPILER=~/llvm/Stable/bin/clang -DCMAKE_CXX_COMPILER=~/llvm/Stable/bin/clang++ -DCMAKE_EXPORT_COMPILE_COMMANDS=on -DLIBBCC_INCLUDE_DIRS=$HOME/.local/stow/bcc/include/bcc -DLIBBCC_LIBRARIES=~/.local/stow/bcc/lib/libbcc.so -DLLVM_DIR=/usr/lib/llvm-8/cmake
 cmake -H. -BRelease -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=~/llvm/Stable/bin/clang -DCMAKE_CXX_COMPILER=~/llvm/Stable/bin/clang++ -DLIBBCC_INCLUDE_DIRS=$HOME/.local/stow/bcc/include/bcc -DLIBBCC_LIBRARIES=~/.local/stow/bcc/lib/libbcc.so -DLLVM_DIR=/usr/lib/llvm-8/cmake
 ```
+
+qemu-system-aarch64 -M virt -cpu cortex-a57 -nographic -smp 1 -m 2048 -kernel vmlinuz-vanilla -initrd initramfs-vanilla -append "console=ttyAMA0 ip=dhcp alpine_repo=http://dl-cdn.alpinelinux.org/alpine/edge/main/"
