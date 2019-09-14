@@ -265,3 +265,14 @@ cmake -H. -BRelease -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=~/llvm/Stable/
 ```
 
 qemu-system-aarch64 -M virt -cpu cortex-a57 -nographic -smp 1 -m 2048 -kernel vmlinuz-vanilla -initrd initramfs-vanilla -append "console=ttyAMA0 ip=dhcp alpine_repo=http://dl-cdn.alpinelinux.org/alpine/edge/main/"
+
+## ruby
+
+```zsh
+git clone https://github.com/ruby/ruby; cd ruby
+autoreconf
+mkdir Debug; cd Debug
+../configure --prefix=/tmp/opt CFLAGS='-gsplit-dwarf=single' CC=~/llvm/Stable/bin/clang
+bear make -j install-doc
+cd ..; ln -s Debug/compile_commands.json
+```
