@@ -143,6 +143,16 @@ mkdir riscv; cd riscv
 ../configure --target riscv --enable-binutils --enable-gas --enable-gdb --enable-gold --disable-gprof --enable-ld --enable-plugins --without-guile CFLAGS='-O0 -g' CXXFLAGS='-O0 -g'
 ```
 
+## Julia
+
+https://github.com/JuliaLang/julia
+
+```zsh
+make -j O=out configure  # edit out/Make.user
+bear make -j O=out debug
+make -j O=out release
+```
+
 ## musl
 
 ```zsh
