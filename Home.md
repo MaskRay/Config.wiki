@@ -286,3 +286,10 @@ mkdir Debug; cd Debug
 bear make -j install-doc
 cd ..; ln -s Debug/compile_commands.json
 ```
+
+## xmonad
+
+```zsh
+sudo apt install libx11-dev libxss-dev
+stack install xmonad xmonad-contrib xmobar
+```
