@@ -44,14 +44,14 @@ If you compile with local clang+llvm, `ninja clangFormat clangIndex clangTooling
 ```zsh
 # link against local clang to leverage latest features
 LLVM=$(realpath ~/llvm)
-cmake -H. -BRelease -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=$LLVM/Stable/bin/clang++ -DCMAKE_EXE_LINKER_FLAGS='-fuse-ld=lld' -DCMAKE_PREFIX_PATH="$LLVM/Release;$LLVM/Release/tools/clang;$LLVM/llvm;$LLVM/clang"
+cmake -H. -BRelease -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=$HOME/Stable/bin/clang++ -DCMAKE_EXE_LINKER_FLAGS='-fuse-ld=lld' -DCMAKE_PREFIX_PATH="$LLVM/Release;$LLVM/Release/tools/clang;$LLVM/llvm;$LLVM/clang"
 
 # Debug build with local clang
 LLVM=$(realpath ~/llvm)
-cmake -H. -BDebug -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=$LLVM/Stable/bin/clang++ -DCMAKE_CXX_FLAGS=-gsplit-dwarf=single -DCMAKE_EXE_LINKER_FLAGS='-fuse-ld=lld -Wl,--gdb-index' -DCMAKE_EXPORT_COMPILE_COMMANDS=On -DCMAKE_PREFIX_PATH="$LLVM/Release;$LLVM/Release/tools/clang;$LLVM/llvm;$LLVM/clang"
+cmake -H. -BDebug -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=$HOME/Stable/bin/clang++ -DCMAKE_CXX_FLAGS=-gsplit-dwarf=single -DCMAKE_EXE_LINKER_FLAGS='-fuse-ld=lld -Wl,--gdb-index' -DCMAKE_EXPORT_COMPILE_COMMANDS=On -DCMAKE_PREFIX_PATH="$LLVM/Release;$LLVM/Release/tools/clang;$LLVM/llvm;$LLVM/clang"
 
 # Debug build with local Debug clang
-cmake -H. -BDebugClang -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=$LLVM/Stable/bin/clang++ -DCMAKE_CXX_FLAGS=-gsplit-dwarf=single -DCMAKE_EXE_LINKER_FLAGS='-fuse-ld=lld -Wl,--gdb-index' -DCMAKE_PREFIX_PATH="$LLVM/Debug;$LLVM/Debug/tools/clang;$LLVM/llvm;$LLVM/clang"
+cmake -H. -BDebugClang -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=$HOME/Stable/bin/clang++ -DCMAKE_CXX_FLAGS=-gsplit-dwarf=single -DCMAKE_EXE_LINKER_FLAGS='-fuse-ld=lld -Wl,--gdb-index' -DCMAKE_PREFIX_PATH="$LLVM/Debug;$LLVM/Debug/tools/clang;$LLVM/llvm;$LLVM/clang"
 
 # Debug+ASAN build with local clang
 LLVM=$(realpath ~/llvm)
@@ -99,7 +99,7 @@ ninja -C Stable clang lld compiler-rt-headers asan msan profile ubsan
 ```
 
 ```zsh
-LLVM_COMMON=(-GNinja -DCMAKE_CXX_COMPILER=$HOME/llvm/Stable/bin/clang++ -DCMAKE_C_COMPILER=$HOME/llvm/Stable/bin/clang -DBUILD_SHARED_LIBS=On -DLLVM_APPEND_VC_REV=OFF -DLLVM_ENABLE_BINDINGS=OFF -DLLVM_ENABLE_LLD=On  -DLLVM_INCLUDE_GO_TESTS=OFF -DLLVM_INCLUDE_DOCS=OFF -DLLVM_INCLUDE_EXAMPLES=OFF -DLLVM_TARGETS_TO_BUILD='ARM;AArch64;PowerPC;X86;RISCV' -DLLVM_ENABLE_PROJECTS='clang;clang-tools-extra;lldb;lld;compiler-rt;libcxx;libcxxabi')
+LLVM_COMMON=(-GNinja -DCMAKE_CXX_COMPILER=$HOME/Stable/bin/clang++ -DCMAKE_C_COMPILER=$HOME/Stable/bin/clang -DBUILD_SHARED_LIBS=On -DLLVM_APPEND_VC_REV=OFF -DLLVM_ENABLE_BINDINGS=OFF -DLLVM_ENABLE_LLD=On  -DLLVM_INCLUDE_GO_TESTS=OFF -DLLVM_INCLUDE_DOCS=OFF -DLLVM_INCLUDE_EXAMPLES=OFF -DLLVM_TARGETS_TO_BUILD='ARM;AArch64;PowerPC;X86;RISCV' -DLLVM_ENABLE_PROJECTS='clang;clang-tools-extra;lldb;lld;compiler-rt;libcxx;libcxxabi')
 
 # Release & Debug
 cmake -Hllvm -BRelease -DCMAKE_BUILD_TYPE=Release ${LLVM_COMMON} && cmake -Hllvm -BDebug -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXE_LINKER_FLAGS=-Wl,--gdb-index -DCMAKE_SHARED_LINKER_FLAGS=-Wl,--gdb-index -DCMAKE_EXPORT_COMPILE_COMMANDS=On -DLLVM_OPTIMIZED_TABLEGEN=On -DLLVM_USE_SPLIT_DWARF=On ${LLVM_COMMON}
@@ -114,6 +114,21 @@ cmake -H. -BMSAN -DCMAKE_BUILD_TYPE=Debug -DLLVM_OPTIMIZED_TABLEGEN=On -DLLVM_US
 * `-DLLVM_USE_SPLIT_DWARF` faster linking for `Debug` `RelWithDebInfo`. Don't use it for `Release`.
 * `-DLLVM_PARALLEL_LINK_JOBS=1` if memory is small
 * `-Wl,--gdb-index` for speeding up gdb
+
+```zsh
+from=remote
+cd ~/llvm
+
+# Make sure timestamps of source files match those of remote's
+rsync -tr --existing -f '+ /llvm' -f '+ /clang' -f '+ /clang-tools-extra' -f '+ /lld' -f '+ /lldb' -f '+ /compiler-rt' -f '+ /libcxx' -f '+ /libcxxabi' -f '+ /libunwind' -f '+ /libc' -f '- /*' -f '+ */' -f '+ *.cpp' -f '+ *.h' -f '+ *.def' -f '+ *.inc' -f '- *' ${from}:llvm/ ./
+
+# Make sure generated source files match those of remote's
+rsync -a -f '+ */' -f '+ *.def' -f '+ *.inc' -f '+ *.h' -f '+ compile_commands.json' -f '- *' ${from}:llvm/Debug/ Debug/
+
+# Copy ccls cache
+mkdir -p .ccls-cache
+rsync -a ${from}:llvm/.ccls-cache/@home@ray@llvm/ .ccls-cache/@home@ray@llvm/
+```
 
 ### [gllvm](https://github.com/SRI-CSL/gllvm)
 
@@ -191,11 +206,11 @@ LDFLAGS += -specs ~/Dev/Bin/musl-gcc.specs
 
 ```zsh
 ## ASAN
-CC=~/llvm/Stable/bin/clang CXX=~/llvm/Stable/bin/clang++ CFLAGS='-fsanitize=address,undefined -gsplit-dwarf' LDFLAGS='-fuse-ld=lld' meson . ASAN --buildtype=debug --prefix ~/.config/radare2/ASAN -Db_lundef=false
+CC=~/llvm/bin/clang CXX=~/llvm/bin/clang++ CFLAGS='-fsanitize=address,undefined -gsplit-dwarf' LDFLAGS='-fuse-ld=lld' meson . ASAN --buildtype=debug --prefix ~/.config/radare2/ASAN -Db_lundef=false
 ## Debug
-CC=~/llvm/Stable/bin/clang CXX=~/llvm/Stable/bin/clang++ CFLAGS=-gsplit-dwarf LDFLAGS=-fuse-ld=lld meson . Debug --buildtype=debug --prefix ~/.config/radare2/Debug
+CC=~/llvm/bin/clang CXX=~/llvm/bin/clang++ CFLAGS=-gsplit-dwarf LDFLAGS=-fuse-ld=lld meson . Debug --buildtype=debug --prefix ~/.config/radare2/Debug
 ## Release
-CC=~/llvm/Stable/bin/clang CXX=~/llvm/Stable/bin/clang++ LDFLAGS=-fuse-ld=lld meson . Release --buildtype=release --prefix ~/.config/radare2/Release
+CC=~/llvm/bin/clang CXX=~/llvm/bin/clang++ LDFLAGS=-fuse-ld=lld meson . Release --buildtype=release --prefix ~/.config/radare2/Release
 ```
 
 ```zsh
@@ -246,7 +261,7 @@ mkdir Release; cd Release
 ```zsh
 git clone https://github.com/WebAssembly/wabt
 
-cmake -G Ninja -H. -Bout/clang/Release -DCMAKE_C_COMPILER=~/llvm/Stable/bin/clang -DCMAKE_CXX_COMPILER=~/llvm/Stable/bin/clang++ -DCMAKE_BUILD_TYPE=Release
+cmake -G Ninja -H. -Bout/clang/Release -DCMAKE_C_COMPILER=~/llvm/bin/clang -DCMAKE_CXX_COMPILER=~/llvm/bin/clang++ -DCMAKE_BUILD_TYPE=Release
 cmake --build out/clang/Release
 ```
 
@@ -258,7 +273,7 @@ bcc
 
 ```zsh
 git clone https://github.com/iovisor/bcc; cd bcc
-cmake -GNinja -H. -BRelease -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=$HOME/llvm/Stable/bin/clang++ -DCMAKE_C_COMPILER=$HOME/llvm/Stable/bin/clang -DCMAKE_INSTALL_PREFIX=~/.local/stow/bcc -DLLVM_DIR=/usr/loca/llvm-7/cmake
+cmake -GNinja -H. -BRelease -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=$HOME/llvm/bin/clang++ -DCMAKE_C_COMPILER=$HOME/llvm/bin/clang -DCMAKE_INSTALL_PREFIX=~/.local/stow/bcc -DLLVM_DIR=/usr/loca/llvm-7/cmake
 ninja -C Release install
 ```
 
@@ -266,8 +281,8 @@ bpftrace
 
 ```zsh
 git clone https://github.com/iovisor/bpftrace; cd bpftrace
-cmake -H. -BDebug -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_COMPILER=~/llvm/Stable/bin/clang -DCMAKE_CXX_COMPILER=~/llvm/Stable/bin/clang++ -DCMAKE_EXPORT_COMPILE_COMMANDS=on -DLIBBCC_INCLUDE_DIRS=$HOME/.local/stow/bcc/include/bcc -DLIBBCC_LIBRARIES=~/.local/stow/bcc/lib/libbcc.so -DLLVM_DIR=/usr/lib/llvm-8/cmake
-cmake -H. -BRelease -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=~/llvm/Stable/bin/clang -DCMAKE_CXX_COMPILER=~/llvm/Stable/bin/clang++ -DLIBBCC_INCLUDE_DIRS=$HOME/.local/stow/bcc/include/bcc -DLIBBCC_LIBRARIES=~/.local/stow/bcc/lib/libbcc.so -DLLVM_DIR=/usr/lib/llvm-8/cmake
+cmake -H. -BDebug -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_COMPILER=~/llvm/bin/clang -DCMAKE_CXX_COMPILER=~/llvm/bin/clang++ -DCMAKE_EXPORT_COMPILE_COMMANDS=on -DLIBBCC_INCLUDE_DIRS=$HOME/.local/stow/bcc/include/bcc -DLIBBCC_LIBRARIES=~/.local/stow/bcc/lib/libbcc.so -DLLVM_DIR=/usr/lib/llvm-8/cmake
+cmake -H. -BRelease -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=~/llvm/bin/clang -DCMAKE_CXX_COMPILER=~/llvm/bin/clang++ -DLIBBCC_INCLUDE_DIRS=$HOME/.local/stow/bcc/include/bcc -DLIBBCC_LIBRARIES=~/.local/stow/bcc/lib/libbcc.so -DLLVM_DIR=/usr/lib/llvm-8/cmake
 ```
 
 qemu-system-aarch64 -M virt -cpu cortex-a57 -nographic -smp 1 -m 2048 -kernel vmlinuz-vanilla -initrd initramfs-vanilla -append "console=ttyAMA0 ip=dhcp alpine_repo=http://dl-cdn.alpinelinux.org/alpine/edge/main/"
@@ -278,7 +293,7 @@ qemu-system-aarch64 -M virt -cpu cortex-a57 -nographic -smp 1 -m 2048 -kernel vm
 git clone https://github.com/ruby/ruby; cd ruby
 autoreconf
 mkdir Debug; cd Debug
-../configure --prefix=/tmp/opt CFLAGS='-gsplit-dwarf=single' CC=~/llvm/Stable/bin/clang
+../configure --prefix=/tmp/opt CFLAGS='-gsplit-dwarf=single' CC=~/Stable/bin/clang
 bear make -j install-doc
 cd ..; ln -s Debug/compile_commands.json
 ```
