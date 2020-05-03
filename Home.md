@@ -79,6 +79,16 @@ yes '' | make config
 bear make -j bzImage modules
 ```
 
+## Pre-built clang
+
+```zsh
+curl -s https://raw.githubusercontent.com/chromium/chromium/master/tools/clang/scripts/update.py | python - --output-dir=~/Stable
+
+cd /usr/local/bin
+sudo ln -s ~/Stable/bin/{clang,clang++,lld} .
+sudo ln -s lld ld
+```
+
 ## llvm
 
 ```sh
@@ -149,6 +159,9 @@ mkdir Debug; cd Debug
 ../configure --enable-binutils --enable-gas --enable-gdb --enable-gold --disable-gprof --enable-ld --enable-plugins --without-guile --prefix=~/.local/stow/gdb CFLAGS='-O0 -g' CXXFLAGS='-O0 -g'
 bear make -j
 
+mkdir DebugAll; cd DebugAll
+../configure --enable-targets=all CFLAGS='-g3 -O0' --disable-gdb
+
 ## riscv
 mkdir riscv; cd riscv
 ../configure --target riscv --enable-binutils --enable-gas --enable-gdb --enable-gold --disable-gprof --enable-ld --enable-plugins --without-guile CFLAGS='-O0 -g' CXXFLAGS='-O0 -g'
@@ -182,8 +195,19 @@ mkdir debug; cd debug
 
 ```
 # ~/Dev/Bin/musl-gcc.specs
+*srcdir:
+/home/ray/musl
+
+*bindir:
+/home/ray/musl/Debug
+
+%rename cpp_options old_cpp_options
+
 *cpp_options:
--nostdinc -isystem $HOME/musl/include -isystem $HOME/musl/arch/x86_64 -isystem $HOME/musl/arch/generic -isystem $HOME/musl/debug/obj/include -isystem include%s %(old_cpp_options)
+-nostdinc -isystem %(srcdir)/arch/x86_64 -isystem %(srcdir)/arch/generic -isystem %(srcdir)/include -isystem %(bindir)/obj/include -isystem include%s %(old_cpp_options)
+
+*cc1:
+%(cc1_cpu) -isystem %(srcdir)/arch/x86_64 -isystem %(srcdir)/arch/generic -isystem %(srcdir)/include -isystem %(bindir)/obj/include -nostdinc -isystem include%s
 ```
 
 ```zsh
