@@ -162,7 +162,7 @@ cmake -GNinja -H. -BGLLVM -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=gclang -
 
 https://sourceware.org/git/?p=binutils-gdb.git;a=summary
 
-`apt install bison flex texinfo`
+`apt install bison dejagnu flex texinfo`
 
 binutils + ld + gas + gdb + gold
 ```
