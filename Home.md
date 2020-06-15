@@ -109,14 +109,25 @@ ninja -C Stable clang lld compiler-rt-headers asan msan profile ubsan
 ```
 
 ```zsh
-LLVM_COMMON=(-GNinja -DCMAKE_CXX_COMPILER=$HOME/Stable/bin/clang++ -DCMAKE_C_COMPILER=$HOME/Stable/bin/clang -DBUILD_SHARED_LIBS=On -DLLVM_APPEND_VC_REV=OFF -DLLVM_ENABLE_BINDINGS=OFF -DLLVM_ENABLE_LLD=On  -DLLVM_INCLUDE_GO_TESTS=OFF -DLLVM_INCLUDE_DOCS=OFF -DLLVM_INCLUDE_EXAMPLES=OFF -DLLVM_TARGETS_TO_BUILD='ARM;AArch64;PowerPC;X86;RISCV' -DLLVM_ENABLE_PROJECTS='clang;clang-tools-extra;lldb;lld;compiler-rt;libcxx;libcxxabi')
+LLVM_COMMON=(-GNinja -DCMAKE_CXX_COMPILER=$HOME/Stable/bin/clang++ -DCMAKE_C_COMPILER=$HOME/Stable/bin/clang -DBUILD_SHARED_LIBS=On -DLLVM_APPEND_VC_REV=OFF -DLLVM_ENABLE_BINDINGS=OFF -DLLVM_ENABLE_LLD=On  -DLLVM_INCLUDE_GO_TESTS=OFF -DLLVM_INCLUDE_DOCS=OFF -DLLVM_INCLUDE_EXAMPLES=OFF -DLLVM_OPTIMIZED_TABLEGEN=On -DLLVM_TARGETS_TO_BUILD='ARM;AArch64;PowerPC;X86;RISCV' -DLLVM_ENABLE_PROJECTS='clang;clang-tools-extra;lldb;lld;compiler-rt;libcxx;libcxxabi')
 
 # Release & Debug
-cmake -Hllvm -BRelease -DCMAKE_BUILD_TYPE=Release ${LLVM_COMMON} && cmake -Hllvm -BDebug -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXE_LINKER_FLAGS=-Wl,--gdb-index -DCMAKE_SHARED_LINKER_FLAGS=-Wl,--gdb-index -DCMAKE_EXPORT_COMPILE_COMMANDS=On -DLLVM_OPTIMIZED_TABLEGEN=On -DLLVM_USE_SPLIT_DWARF=On ${LLVM_COMMON}
-# workstation Debug asan
-cmake -H. -BASAN -DCMAKE_BUILD_TYPE=Debug -DLLVM_OPTIMIZED_TABLEGEN=On -DLLVM_USE_SPLIT_DWARF=On -DLLVM_USE_SANITIZER=Address ${LLVM_COMMON}
-# workstation Debug msan
-cmake -H. -BMSAN -DCMAKE_BUILD_TYPE=Debug -DLLVM_OPTIMIZED_TABLEGEN=On -DLLVM_USE_SPLIT_DWARF=On -DLLVM_USE_SANITIZER=Memory ${LLVM_COMMON}
+cmake -Hllvm -B/tmp/RelA ${LLVM_COMMON} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=Off -DLLVM_ENABLE_ASSERTIONS=on -DLLVM_BINUTILS_INCDIR=$HOME/Dev/binutils-gdb/include
+cmake -Hllvm -B/tmp/Debug ${LLVM_COMMON} -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXE_LINKER_FLAGS=-Wl,--gdb-index -DCMAKE_SHARED_LINKER_FLAGS=-Wl,--gdb-index -DCMAKE_EXPORT_COMPILE_COMMANDS=On -DLLVM_USE_SPLIT_DWARF=On -DLLVM_BINUTILS_INCDIR=$HOME/Dev/binutils-gdb/include -DLLVM_USE_SPLIT_DWARF=on -DLLVM_OPTIMIZE_SANITIZED_BUILDS=Off
+
+# Debug asan
+cmake -Hllvm -Bout/asan ${LLVM_COMMON} -DCMAKE_BUILD_TYPE=Debug -DLLVM_USE_SPLIT_DWARF=On -DLLVM_USE_SANITIZER=Address
+
+# Debug msan
+libcxx_out=$PWD/out/msan-libcxx
+cmake -Hllvm -B$libcxx_out ${LLVM_COMMON} -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS='libcxx;libcxxabi' -DLLVM_USE_SANITIZER=Memory
+ninja -C $libcxx_out cxx cxxabi
+
+sanitizer_ldflags="-Wl,--rpath=$libcxx_out/lib -L$libcxx_out/lib -lc++abi"
+sanitizer_cflags="-nostdinc++ -isystem$libcxx_out/include -isystem$libcxx_out/include/c++/v1"
+# See http://llvm.org/bugs/show_bug.cgi?id=19071, http://www.cmake.org/Bug/view.php?id=15264
+sanitizer_cflags="$sanitizer_cflags $sanitizer_ldflags -fsanitize=memory -w"
+cmake -Hllvm -Bout/msan ${LLVM_COMMON} -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_FLAGS=$sanitizer_cflags -DCMAKE_CXX_FLAGS=$sanitizer_cflags -DCMAKE_EXE_LINKER_FLAGS=$sanitizer_ldflags -DCMAKE_SHARED_LINKER_FLAGS=$sanitizer_ldflags -DLLVM_ENABLE_LIBCXX=On -DLLVM_USE_SPLIT_DWARF=On -DLLVM_USE_SANITIZER=Memory
 ```
 
 * `-DBUILD_SHARED_LIBS` for building `libLLVM*.so` `libclang*.so` instead of `libLLVM*.a` `libclang*.a`
