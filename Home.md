@@ -178,6 +178,13 @@ mkdir riscv; cd riscv
 ../configure --target riscv --enable-binutils --enable-gas --enable-gdb --enable-gold --disable-gprof --enable-ld --enable-plugins --without-guile CFLAGS='-O0 -g' CXXFLAGS='-O0 -g'
 ```
 
+## GCC
+
+```sh
+mkdir Debug; cd Debug
+../configure --enable-languages=c CFLAGS='-O0 -g' --disable-multilib --disable-libsanitizer
+```
+
 ## Julia
 
 https://github.com/JuliaLang/julia
