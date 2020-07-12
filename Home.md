@@ -175,6 +175,15 @@ mkdir Debug; cd Debug
 ../configure --enable-languages=c CFLAGS='-O0 -g' --disable-multilib --disable-libsanitizer
 ```
 
+```sh
+# apt install binutils-riscv64-linux-gnu
+# (cd /usr/riscv64-linux-gnu/usr; sudo ln -s ../include; sudo ln -s .. riscv64-linux-gnu)
+mkdir out/riscv64; cd out/riscv64
+../../configure --prefix=/tmp/opt/gcc-riscv64 --with-sysroot=/usr/riscv64-linux-gnu --target=riscv64-linux-gnu --enable-languages=c,c++ --disable-multilib --disable-libsanitizer --disable-bootstrap CFLAGS='-O0 -g'
+# make install
+# /tmp/opt/gcc-riscv64/bin/riscv64-linux-gnu-g++ -B /usr/riscv64-linux-gnu/bin a.cc
+```
+
 ## Julia
 
 https://github.com/JuliaLang/julia
