@@ -89,7 +89,7 @@ sudo ln -s ~/Stable/bin/{clang,clang++,lld} .
 sudo ln -s lld ld
 ```
 
-## llvm
+## LLVM
 
 ```sh
 git config blame.ignoreRevsFile .git-blame-ignore-revs
@@ -97,16 +97,6 @@ git config feature.manyFiles true
 ```
 
 For workstation:
-
-```zsh
-# 0a) Collect profile and build -fprofile-instr-use= optimized clang
-utils/collect_and_build_with_pgo.py --cmake-extra-arg LLVM_INCLUDE_GO_TESTS=OFF
-ln -sT out/optimized Stable
-# 0b)
-cmake -H. -BStable -G Ninja -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_LLD=On
-
-ninja -C Stable clang lld compiler-rt-headers asan msan profile ubsan
-```
 
 ```zsh
 LLVM_COMMON=(-GNinja -DCMAKE_CXX_COMPILER=$HOME/Stable/bin/clang++ -DCMAKE_C_COMPILER=$HOME/Stable/bin/clang -DBUILD_SHARED_LIBS=On -DLLVM_APPEND_VC_REV=OFF -DLLVM_ENABLE_BINDINGS=OFF -DLLVM_ENABLE_LLD=On  -DLLVM_INCLUDE_GO_TESTS=OFF -DLLVM_INCLUDE_DOCS=OFF -DLLVM_INCLUDE_EXAMPLES=OFF -DLLVM_OPTIMIZED_TABLEGEN=On -DLLVM_TARGETS_TO_BUILD='ARM;AArch64;PowerPC;X86;RISCV' -DLLVM_ENABLE_PROJECTS='clang;clang-tools-extra;lldb;lld;compiler-rt;libcxx;libcxxabi')
