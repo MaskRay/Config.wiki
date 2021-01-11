@@ -168,9 +168,13 @@ bear make -j
 mkdir DebugAll; cd DebugAll
 ../configure --enable-targets=all CFLAGS='-g3 -O0' --disable-gdb
 
+# i686
+mkdir -p out/i686; cd out/i686
+CC='gcc -m32' CXX='g++ -m32' ../../configure --prefix=~/.local/stow/gdb --disable-gdb --disable-readline i686-linux
+
 ## riscv
-mkdir riscv; cd riscv
-../configure --target riscv --enable-binutils --enable-gas --enable-gdb --enable-gold --disable-gprof --enable-ld --enable-plugins --without-guile CFLAGS='-O0 -g' CXXFLAGS='-O0 -g'
+mkdir -p out/riscv; cd out/riscv
+../../configure --target riscv --enable-binutils --enable-gas --enable-gdb --enable-gold --disable-gprof --enable-ld --enable-plugins --without-guile CFLAGS='-O0 -g' CXXFLAGS='-O0 -g'
 ```
 
 ## GCC
