@@ -11,14 +11,21 @@ cd Config
 
 `apt install libgif-dev libgtk-3-dev libgnutls28-dev libjpeg-dev libxpm-dev texinfo`
 
+`apt install libgccjit-10-dev`
+
 ```zsh
 mkdir -p ~/Dev/Emacs
 cd ~/Dev/Emacs
 git clone https://github.com/emacs-mirror/emacs
 cd emacs
 ./autogen.sh
-mkdir Release; cd Release
-../configure --with-modules --with-xml2 CFLAGS='-O3 -march=native' LDFLAGS=-fuse-ld=lld
+
+# Delete files like lisp/*.elc
+# mkdir -p out/release; cd out/release
+# ../../configure --with-modules --with-xml2 CFLAGS='-O3 -march=native' LDFLAGS=-fuse-ld=lld
+mkdir -p out/native; cd out/native
+../../configure --with-modules --with-nativecomp --with-xml2 CFLAGS='-O3 -march=native' LDFLAGS=-fuse-ld=lld
+
 make -j
 ```
 
