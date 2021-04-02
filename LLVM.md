@@ -90,3 +90,16 @@ https://chromium.googlesource.com/chromium/src/+/master/docs/linux/build_instruc
 * Run `tools/clang/scripts/build.py --llvm-force-head-revision --with-android=True --without-fuchsia` to get `third_party/llvm`
 * Apply local patch and run `tools/clang/scripts/build.py --skip-checkout --without-fuchsia`
 * There are several build directories. The main one is at `third_party/llvm-build/Release+Asserts`. android-aarch64 is at `third_party/llvm-build/Release+Asserts/android-aarch64`.
+
+## Old systems
+
+Chromium testing uses Ubuntu 16.04
+
+* rootfs: <http://cdimage.ubuntu.com/ubuntu-base/releases/16.04/release/>
+* New CMake: <https://cmake.org/download/>
+
+```sh
+apt install software-properties-common
+add-apt-repository ppa:deadsnakes/ppa
+apt install python3.7  # lit needs Python>=3.6
+```
