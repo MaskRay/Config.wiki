@@ -22,9 +22,9 @@ cd emacs
 
 # Delete files like lisp/*.elc
 # mkdir -p out/release; cd out/release
-# ../../configure --with-modules --with-xml2 CFLAGS='-O3 -march=native' LDFLAGS=-fuse-ld=lld
+# apt install libwebkit2gtk-4.0-dev
 mkdir -p out/native; cd out/native
-../../configure --with-modules --with-nativecomp --with-xml2 CFLAGS='-O3 -march=native' LDFLAGS=-fuse-ld=lld
+../../configure --with-native-comp --with-xwidgets CFLAGS='-O3 -march=native' LDFLAGS=-fuse-ld=lld
 
 make -j
 ```

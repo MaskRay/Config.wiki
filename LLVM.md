@@ -91,7 +91,7 @@ https://chromium.googlesource.com/chromium/src/+/master/docs/linux/build_instruc
 * Apply local patch and run `tools/clang/scripts/build.py --skip-checkout --without-fuchsia`
 * There are several build directories. The main one is at `third_party/llvm-build/Release+Asserts`. android-aarch64 is at `third_party/llvm-build/Release+Asserts/android-aarch64`.
 
-## Old systems
+## Other systems
 
 Chromium testing uses Ubuntu 16.04
 
@@ -102,4 +102,12 @@ Chromium testing uses Ubuntu 16.04
 apt install software-properties-common
 add-apt-repository ppa:deadsnakes/ppa
 apt install python3.7  # lit needs Python>=3.6
+```
+
+### Debian 10 i386
+
+```sh
+sudo debootstrap --arch i386 buster buster.i386
+sudo mount -t proc /proc buster.i386/proc
+sudo chroot buster.i386
 ```
