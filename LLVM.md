@@ -13,7 +13,7 @@ LLVM=("${COMMON[@]}" -DCMAKE_CXX_COMPILER=$HOME/Stable/bin/clang++ -DCMAKE_C_COM
 
 cd ~/llvm
 if [[ $1 == asan ]]; then
-  cmake -Hllvm -B/tmp/out/asan -DCMAKE_BUILD_TYPE=Debug ${LLVM} -DCMAKE_CXX_FLAGS_DEBUG='-g -fno-limit-debug-info' -DLLVM_ENABLE_ASSERTIONS=on -DLLVM_USE_SANITIZER=Address -DLLVM_OPTIMIZE_SANITIZED_BUILDS=Off
+  cmake -Hllvm -B/tmp/out/asan -DCMAKE_BUILD_TYPE=Release ${LLVM} -DCMAKE_CXX_FLAGS_DEBUG='-g -fno-limit-debug-info' -DLLVM_USE_SANITIZER=Address -DLLVM_OPTIMIZE_SANITIZED_BUILDS=Off
 elif [[ $1 == s2 ]]; then
   LLVM=("${COMMON[@]}" -DCMAKE_CXX_COMPILER=/tmp/RelA/bin/clang++ -DCMAKE_C_COMPILER=/tmp/RelA/bin/clang -DLLVM_OPTIMIZED_TABLEGEN=On -DLLVM_ENABLE_PROJECTS='clang;clang-tools-extra;lld;compiler-rt')
   cmake -Hllvm -B/tmp/out/s2 -DCMAKE_BUILD_TYPE=Debug ${LLVM} -DCMAKE_CXX_FLAGS_DEBUG='-g -fno-limit-debug-info' -DLLVM_ENABLE_ASSERTIONS=on -DLLVM_OPTIMIZE_SANITIZED_BUILDS=Off
@@ -23,6 +23,12 @@ elif [[ $1 == preset ]]; then
 elif [[ $1 == custom ]]; then
   rm -fr /tmp/out/custom
   cmake -Hllvm -B/tmp/out/custom -DCMAKE_BUILD_TYPE=Release ${LLVM} "${@:2}"
+elif [[ $1 == s2-custom ]]; then
+  rm -fr /tmp/out/s2-custom
+  cmake -Hllvm -B/tmp/out/s2-custom -DCMAKE_BUILD_TYPE=Release ${LLVM} -DCMAKE_CXX_COMPILER=/tmp/out/custom/bin/clang++ -DCMAKE_C_COMPILER=/tmp/out/custom/bin//clang "${@:2}"
+elif [[ $1 == s3-custom ]]; then
+  rm -fr /tmp/out/s3-custom
+  cmake -Hllvm -B/tmp/out/s3-custom -DCMAKE_BUILD_TYPE=Release ${LLVM} -DCMAKE_CXX_COMPILER=/tmp/out/custom/bin/clang++ -DCMAKE_C_COMPILER=/tmp/out/custom/bin//clang "${@:2}"
 fi
 ```
 
@@ -72,6 +78,21 @@ rsync -a -f '+ */' -f '+ *.def' -f '+ *.inc' -f '+ *.h' -f '+ compile_commands.j
 # Copy ccls cache
 mkdir -p .ccls-cache
 rsync -a ${from}:llvm/.ccls-cache/@home@ray@llvm/ .ccls-cache/@home@ray@llvm/
+```
+
+## Testing tips
+
+### `clang/lib/Driver`
+
+```sh
+ninja -C /tmp/RelA check-clang-driver
+
+# Default --rtlib=compiler-rt --unwindlib=libunwind --stdlib=libc++
+configure-llvm custom -DCLANG_DEFAULT_RTLIB=compiler-rt -DCLANG_DEFAULT_UNWINDLIB=libunwind -DCLANG_DEFAULT_CXX_STDLIB=libc++ -DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=on
+ninja -C /tmp/out/custom check-clang-driver
+
+# Runtime build
+configure-llvm custom -DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=on -DLLVM_RUNTIME_TARGETS=default -DLLVM_ENABLE_RUNTIMES='compiler-rt;libcxx;libcxxabi;libunwind' -DLLVM_BUILTIN_TARGETS=default -DLLVM_ENABLE_PROJECTS='clang;lld'
 ```
 
 ### [gllvm](https://github.com/SRI-CSL/gllvm)
