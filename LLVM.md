@@ -104,13 +104,24 @@ cmake -GNinja -H. -BGLLVM -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=gclang -
 
 ## How to reproduce build bots
 
-https://chromium.googlesource.com/chromium/src/+/master/docs/linux/build_instructions.md
+### Chromium
+
+<https://chromium.googlesource.com/chromium/src/+/master/docs/linux/build_instructions.md>
 
 * Make sure that `.gclient` includes `target_os = [..., "android"]`. If not, run `gclient runhooks`.
 * `cd ~/chromium/src; PATH=~/projects/depot_tools:$PATH gclient sync`
 * Run `tools/clang/scripts/build.py --llvm-force-head-revision --with-android=True --without-fuchsia` to get `third_party/llvm`
 * Apply local patch and run `tools/clang/scripts/build.py --skip-checkout --without-fuchsia`
 * There are several build directories. The main one is at `third_party/llvm-build/Release+Asserts`. android-aarch64 is at `third_party/llvm-build/Release+Asserts/android-aarch64`.
+
+### Sanitizers
+
+<https://github.com/google/sanitizers/wiki/SanitizerBotReproduceBuild>
+
+For issues which don't require a bootstrapped compiler, just set `-DLLVM_USE_SANITIZER=`.
+
+MemrorySanitizer is the trickest because it requires an instrumented C++ standard library (read: libc++).
+See `out/msan` above.
 
 ## Other systems
 
@@ -131,4 +142,8 @@ apt install python3.7  # lit needs Python>=3.6
 sudo debootstrap --arch i386 buster buster.i386
 sudo mount -t proc /proc buster.i386/proc
 sudo chroot buster.i386
+```
+
+```
+git rebase -i --exec 'arc diff HEAD^' origin/main
 ```
