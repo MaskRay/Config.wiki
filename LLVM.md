@@ -114,6 +114,8 @@ cmake -GNinja -H. -BGLLVM -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=gclang -
 * Apply local patch and run `tools/clang/scripts/build.py --skip-checkout --without-fuchsia`
 * There are several build directories. The main one is at `third_party/llvm-build/Release+Asserts`. android-aarch64 is at `third_party/llvm-build/Release+Asserts/android-aarch64`.
 
+For Windows, `target_os = "win"`.
+
 ### Sanitizers
 
 <https://github.com/google/sanitizers/wiki/SanitizerBotReproduceBuild>
