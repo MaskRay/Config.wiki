@@ -24,7 +24,7 @@ cd emacs
 # mkdir -p out/release; cd out/release
 # apt install libwebkit2gtk-4.0-dev
 mkdir -p out/native; cd out/native
-../../configure --with-native-comp --with-xwidgets CFLAGS='-O3 -march=native' LDFLAGS=-fuse-ld=lld
+../../configure --with-native-compilation --with-xwidgets CFLAGS='-O3 -march=native' LDFLAGS=-fuse-ld=lld
 
 make -j
 ```
