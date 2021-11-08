@@ -1,6 +1,6 @@
 On the host,
 ```ash
-qemu-system-x86_64 -enable-kvm -m 16384 -smp 8 -cpu host -bios /usr/share/ovmf/OVMF.fd -drive file=~/Images/gentoo.qcow2,if=virtio -net nic,model=virtio -net nic,model=virtio -nic user,hostfwd=tcp::2224-:22 -fsdev local,id=Dev,path=$HOME/Dev,security_model=none -device virtio-9p-pci,fsdev=Dev,mount_tag=Dev
+qemu-system-x86_64 -enable-kvm -m 16384 -smp 8 -cpu host -bios /usr/share/ovmf/OVMF.fd -drive file=~/Images/gentoo.qcow2,if=virtio -net nic,model=virtio -nic user,hostfwd=tcp::2224-:22 -fsdev local,id=Dev,path=$HOME/Dev,security_model=none -device virtio-9p-pci,fsdev=Dev,mount_tag=Dev
 ```
 
 # Installation
