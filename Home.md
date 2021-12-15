@@ -51,7 +51,7 @@ If you compile with local clang+llvm, `ninja clangFormat clangIndex clangTooling
 ```zsh
 # link against local clang to leverage latest features
 LLVM=$(realpath ~/llvm); out=/tmp/out
-cmake -H. -Bout/release -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=$HOME/Stable/bin/clang++ -DCMAKE_EXE_LINKER_FLAGS='-fuse-ld=lld' -DCMAKE_PREFIX_PATH="$LLVM/out/release;$LLVM/out/release/tools/clang;$LLVM/llvm;$LLVM/clang"
+cmake -H. -Bout/release -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=$HOME/Stable/bin/clang++ -DCMAKE_EXE_LINKER_FLAGS='-fuse-ld=lld' -DCMAKE_PREFIX_PATH="$LLVM/out/stable;$LLVM/out/stable/tools/clang;$LLVM/llvm;$LLVM/clang"
 
 # Debug build with local clang
 LLVM=$(realpath ~/llvm)
