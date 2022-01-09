@@ -50,8 +50,11 @@ If you compile with local clang+llvm, `ninja clangFormat clangIndex clangTooling
 
 ```zsh
 # link against local clang to leverage latest features
-LLVM=$(realpath ~/llvm); out=/tmp/out
+LLVM=$(realpath ~/llvm)
 cmake -H. -Bout/release -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=$HOME/Stable/bin/clang++ -DCMAKE_EXE_LINKER_FLAGS='-fuse-ld=lld' -DCMAKE_PREFIX_PATH="$LLVM/out/stable;$LLVM/out/stable/tools/clang;$LLVM/llvm;$LLVM/clang"
+
+# Build with the prebuilt 9.0.0 package
+cmake -H. -Bout/prebuilt-9 -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=$HOME/Stable/bin/clang++ -DCMAKE_PREFIX_PATH=$(realpath ~/llvm-prebuilt/clang+llvm-9.0.0-x86_64-linux-gnu-ubuntu-16.04)
 
 # Debug build with local clang
 LLVM=$(realpath ~/llvm)
