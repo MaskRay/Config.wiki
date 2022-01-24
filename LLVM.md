@@ -5,30 +5,50 @@ git config blame.ignoreRevsFile .git-blame-ignore-revs
 git config feature.manyFiles true
 ```
 
+My `configure-llvm`:
 ```zsh
-COMMON=(-GNinja -DLLVM_APPEND_VC_REV=OFF -DLLVM_ENABLE_LLD=On -DLLVM_INCLUDE_GO_TESTS=OFF -DPython3_EXECUTABLE=/usr/bin/python3)
+#!/bin/zsh
+COMMON=(-GNinja -DLLVM_APPEND_VC_REV=OFF -DLLVM_ENABLE_LLD=On -DPython3_EXECUTABLE=/usr/bin/python3)
 
-LLVM=(-GNinja -DCMAKE_CXX_COMPILER_LAUNCHER=$HOME/goma/gomacc -DCMAKE_C_COMPILER_LAUNCHER=$HOME/goma/gomacc -DCMAKE_CXX_COMPILER=$HOME/Stable/bin/clang++ -DCMAKE_C_COMPILER=$HOME/Stable/bin/clang -DBUILD_SHARED_LIBS=On -DLLVM_APPEND_VC_REV=OFF -DLLVM_ENABLE_LLD=On -DLLVM_INCLUDE_GO_TESTS=OFF -DLLVM_OPTIMIZED_TABLEGEN=On -DLLVM_ENABLE_PROJECTS='clang;clang-tools-extra;lldb;lld;compiler-rt;libcxx;libcxxabi;libunwind;openmp;mlir;polly;debuginfo-tests' -DLLVM_EXPERIMENTAL_TARGETS_TO_BUILD='ARC;AVR;VE' -DPython3_EXECUTABLE=/usr/bin/python3)
-LLVM=("${COMMON[@]}" -DCMAKE_CXX_COMPILER=$HOME/Stable/bin/clang++ -DCMAKE_C_COMPILER=$HOME/Stable/bin/clang -DLLVM_APPEND_VC_REV=OFF -DLLVM_ENABLE_LLD=On -DLLVM_OPTIMIZED_TABLEGEN=On -DLLVM_ENABLE_PROJECTS='clang;clang-tools-extra;lldb;lld;compiler-rt;libcxx;libcxxabi;libunwind;openmp;mlir;polly;debuginfo-tests' -DLLVM_EXPERIMENTAL_TARGETS_TO_BUILD='ARC;AVR;VE')
+# -DCMAKE_CXX_COMPILER_LAUNCHER=$HOME/goma/gomacc -DCMAKE_C_COMPILER_LAUNCHER=$HOME/goma/gomacc
+LLVM=("${COMMON[@]}" -DCMAKE_CXX_COMPILER=$HOME/Stable/bin/clang++ -DCMAKE_C_COMPILER=$HOME/Stable/bin/clang -DCMAKE_CXX_ARCHIVE_CREATE="$HOME/Stable/bin/llvm-ar qcT <TARGET> <OBJECTS>" -DCMAKE_CXX_ARCHIVE_FINISH=: -DLLVM_OPTIMIZED_TABLEGEN=On -DLLVM_ENABLE_PROJECTS='clang;clang-tools-extra;flang;lldb;lld;compiler-rt;openmp;mlir;polly;cross-project-tests' -DLLVM_ENABLE_RUNTIMES='libcxx;libcxxabi;libunwind')
 
 cd ~/llvm
-if [[ $1 == asan ]]; then
-  cmake -Hllvm -B/tmp/out/asan -DCMAKE_BUILD_TYPE=Release ${LLVM} -DCMAKE_CXX_FLAGS_DEBUG='-g -fno-limit-debug-info' -DLLVM_USE_SANITIZER=Address -DLLVM_OPTIMIZE_SANITIZED_BUILDS=Off
-elif [[ $1 == s2 ]]; then
-  LLVM=("${COMMON[@]}" -DCMAKE_CXX_COMPILER=/tmp/RelA/bin/clang++ -DCMAKE_C_COMPILER=/tmp/RelA/bin/clang -DLLVM_OPTIMIZED_TABLEGEN=On -DLLVM_ENABLE_PROJECTS='clang;clang-tools-extra;lld;compiler-rt')
-  cmake -Hllvm -B/tmp/out/s2 -DCMAKE_BUILD_TYPE=Debug ${LLVM} -DCMAKE_CXX_FLAGS_DEBUG='-g -fno-limit-debug-info' -DLLVM_ENABLE_ASSERTIONS=on -DLLVM_OPTIMIZE_SANITIZED_BUILDS=Off
+
+linux=
+[[ -f /etc/lsb_release ]] && linux=1
+
+# Build with system gcc
+if [[ $1 == stable ]]; then
+  cmake -GNinja -Hllvm -Bout/stable -DCMAKE_BUILD_TYPE=Release -DLLVM_TARGETS_TO_BUILD=host -DLLVM_ENABLE_PROJECTS='clang;lld' ${linux:+-DLLVM_USE_LINKER=gold} -DLLVM_APPEND_VC_REV=OFF
+  ninja -C out/stable clang lld
+
+# Build with stable clang/lld
 elif [[ $1 == preset ]]; then
-  cmake -Hllvm -B/tmp/RelA -DCMAKE_BUILD_TYPE=Release ${LLVM} -DLLVM_ENABLE_ASSERTIONS=on -DLLVM_ENABLE_SPHINX=ON -DLLVM_BINUTILS_INCDIR=$HOME/Dev/binutils-gdb/include -DLLVM_OPTIMIZED_TABLEGEN=Off -DLLVM_OPTIMIZE_SANITIZED_BUILDS=OFF
-  cmake -Hllvm -B/tmp/Debug -DBUILD_SHARED_LIBS=On -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS_DEBUG='-g -fno-limit-debug-info' -DCMAKE_EXE_LINKER_FLAGS=-Wl,--gdb-index -DCMAKE_SHARED_LINKER_FLAGS=-Wl,--gdb-index -DCMAKE_EXPORT_COMPILE_COMMANDS=On -DCOMPILER_RT_DEBUG=On -DLLVM_USE_SPLIT_DWARF=On ${LLVM} -DLLVM_BINUTILS_INCDIR=$HOME/Dev/binutils-gdb/include
-elif [[ $1 == custom ]]; then
-  rm -fr /tmp/out/custom
-  cmake -Hllvm -B/tmp/out/custom -DCMAKE_BUILD_TYPE=Release ${LLVM} "${@:2}"
-elif [[ $1 == s2-custom ]]; then
-  rm -fr /tmp/out/s2-custom
-  cmake -Hllvm -B/tmp/out/s2-custom -DCMAKE_BUILD_TYPE=Release ${LLVM} -DCMAKE_CXX_COMPILER=/tmp/out/custom/bin/clang++ -DCMAKE_C_COMPILER=/tmp/out/custom/bin//clang "${@:2}"
-elif [[ $1 == s3-custom ]]; then
-  rm -fr /tmp/out/s3-custom
-  cmake -Hllvm -B/tmp/out/s3-custom -DCMAKE_BUILD_TYPE=Release ${LLVM} -DCMAKE_CXX_COMPILER=/tmp/out/custom/bin/clang++ -DCMAKE_C_COMPILER=/tmp/out/custom/bin//clang "${@:2}"
+  cmake -Hllvm -B/tmp/RelA -DCMAKE_BUILD_TYPE=Release ${LLVM} -DLLVM_ENABLE_ASSERTIONS=on -DLLVM_ENABLE_SPHINX=ON -DLLVM_BINUTILS_INCDIR=$HOME/Dev/binutils-gdb/include -DLLVM_OPTIMIZED_TABLEGEN=Off -DLLVM_EXPERIMENTAL_TARGETS_TO_BUILD='ARC;AVR'
+  cmake -Hllvm -B/tmp/Debug -DBUILD_SHARED_LIBS=On -DCMAKE_BUILD_TYPE=Debug ${LLVM} ${SKIP} -DCMAKE_CXX_FLAGS_DEBUG='-g -fno-limit-debug-info' -DCMAKE_{EXE,SHARED}_LINKER_FLAGS=-Wl,--gdb-index -DCMAKE_EXPORT_COMPILE_COMMANDS=On -DCOMPILER_RT_DEBUG=On -DLLVM_USE_SPLIT_DWARF=On -DLLVM_BINUTILS_INCDIR=$HOME/Dev/binutils-gdb/include -DLLVM_OPTIMIZE_SANITIZED_BUILDS=OFF
+elif [[ $1 == static-debug ]]; then
+  cmake -Hllvm -B/tmp/StaticDebug -DCMAKE_BUILD_TYPE=Debug ${LLVM} -DCMAKE_CXX_FLAGS_DEBUG='-g -fno-limit-debug-info' -DCMAKE_{EXE,SHARED}_LINKER_FLAGS=-Wl,--gdb-index -DCOMPILER_RT_DEBUG=On -DLLVM_USE_SPLIT_DWARF=On
+
+elif [[ $1 == asan ]]; then
+  cmake -Hllvm -B/tmp/out/asan -DCMAKE_BUILD_TYPE=RelWithDebInfo ${LLVM} ${SKIP} -DCMAKE_CXX_FLAGS_DEBUG='-g -fno-limit-debug-info' -DLLVM_USE_SANITIZER=Address -DLLVM_OPTIMIZE_SANITIZED_BUILDS=Off -DLLVM_ENABLE_PROJECTS='clang;lld'
+elif [[ $1 == ubsan ]]; then
+  cmake -Hllvm -B/tmp/out/ubsan -DCMAKE_BUILD_TYPE=RelWithDebInfo ${LLVM} ${SKIP} -DCMAKE_CXX_FLAGS_DEBUG='-g -fno-limit-debug-info' -DLLVM_USE_SANITIZER=Undefined -DLLVM_ENABLE_PROJECTS='clang;lld'
+
+elif [[ $1 == custom* ]]; then
+  rm -fr /tmp/out/$1
+  cmake -Hllvm -B/tmp/out/$1 -DCMAKE_BUILD_TYPE=Release ${LLVM} "${@:2}"
+
+# Build with a stage-1 clang/lld
+elif [[ $1 == s2-debug ]]; then
+  LLVM=("${COMMON[@]}" -DCMAKE_CXX_COMPILER=/tmp/RelA/bin/clang++ -DCMAKE_C_COMPILER=/tmp/RelA/bin/clang -DLLVM_OPTIMIZED_TABLEGEN=On -DLLVM_ENABLE_PROJECTS='clang;clang-tools-extra;lld;compiler-rt')
+  cmake -Hllvm -B/tmp/out/s2 -DCMAKE_BUILD_TYPE=Debug ${LLVM} -DCMAKE_CXX_FLAGS='-g --stdlib=libc++' -DCMAKE_{EXE,SHARED}_LINKER_FLAGS=--stdlib=libc++ -DLLVM_ENABLE_ASSERTIONS=on -DLLVM_OPTIMIZE_SANITIZED_BUILDS=Off
+elif [[ $1 == s2-custom1 ]]; then
+  rm -fr /tmp/out/s2-custom1
+  cmake -Hllvm -B/tmp/out/s2-custom1 -DCMAKE_BUILD_TYPE=Release ${LLVM} -DCMAKE_CXX_COMPILER=/tmp/RelA/bin/clang++ -DCMAKE_C_COMPILER=/tmp/RelA/bin/clang "${@:2}"
+elif [[ $1 == s2-custom2 ]]; then
+  rm -fr /tmp/out/s2-custom2
+  cmake -Hllvm -B/tmp/out/s2-custom2 -DCMAKE_BUILD_TYPE=Release ${LLVM} -DCMAKE_CXX_COMPILER=/tmp/RelA/bin/clang++ -DCMAKE_C_COMPILER=/tmp/RelA/bin/clang "${@:2}"
 fi
 ```
 
@@ -49,7 +69,7 @@ sanitizer_ldflags="-Wl,--rpath=$libcxx_out/lib -L$libcxx_out/lib -lc++abi"
 sanitizer_cflags="-nostdinc++ -isystem$libcxx_out/include -isystem$libcxx_out/include/c++/v1"
 # See http://llvm.org/bugs/show_bug.cgi?id=19071, http://www.cmake.org/Bug/view.php?id=15264
 sanitizer_cflags="$sanitizer_cflags $sanitizer_ldflags -fsanitize=memory -w"
-cmake -Hllvm -Bout/msan ${LLVM_COMMON} -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS=$sanitizer_cflags -DCMAKE_CXX_FLAGS=$sanitizer_cflags -DCMAKE_EXE_LINKER_FLAGS=$sanitizer_ldflags -DCMAKE_SHARED_LINKER_FLAGS=$sanitizer_ldflags -DLLVM_ENABLE_LIBCXX=On -DLLVM_USE_SPLIT_DWARF=On -DLLVM_USE_SANITIZER=Memory
+cmake -Hllvm -Bout/msan ${LLVM_COMMON} -DLLVM_ENABLE_PROJECTS='clang;lld' -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS=$sanitizer_cflags -DCMAKE_CXX_FLAGS=$sanitizer_cflags -DCMAKE_EXE_LINKER_FLAGS=$sanitizer_ldflags -DCMAKE_SHARED_LINKER_FLAGS=$sanitizer_ldflags -DLLVM_ENABLE_LIBCXX=On -DLLVM_USE_SPLIT_DWARF=On -DLLVM_USE_SANITIZER=Memory
 ```
 
 * `-DBUILD_SHARED_LIBS` for building `libLLVM*.so` `libclang*.so` instead of `libLLVM*.a` `libclang*.a`
@@ -57,6 +77,7 @@ cmake -Hllvm -Bout/msan ${LLVM_COMMON} -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAG
 * `-DLLVM_USE_SPLIT_DWARF` faster linking for `Debug` `RelWithDebInfo`. Don't use it for `Release`.
 * `-DLLVM_PARALLEL_LINK_JOBS=1` if memory is small
 * `-Wl,--gdb-index` for speeding up gdb
+* `-DCMAKE_CXX_FLAGS=--stdlib=libc++ -DCMAKE_{EXE,SHARED}_LINKER_FLAGS=--stdlib=libc++`: Make clang default to libc++
 
 arm-linux-gnueabihf cross toolchain
 ```zsh
@@ -124,6 +145,11 @@ For issues which don't require a bootstrapped compiler, just set `-DLLVM_USE_SAN
 
 MemrorySanitizer is the trickest because it requires an instrumented C++ standard library (read: libc++).
 See `out/msan` above.
+
+Build compiler-rt mips64el with prebuilt llvm-config/clang/lld.
+```sh
+cmake -GNinja -Scompiler-rt -B/tmp/out/custom1 -DLLVM_CONFIG_PATH=/tmp/RelA/bin/llvm-config -DCMAKE_C_COMPILER=/tmp/RelA/bin/clang -DCMAKE_CXX_COMPILER=/tmp/RelA/bin/clang++ -DCMAKE_C_COMPILER_TARGET=mips64el-linux-gnuabi64 -DCMAKE_CXX_COMPILER_TARGET=mips64el-linux-gnuabi64 '-DCOMPILER_RT_EMULATOR=qemu-mips64el-static -L /usr/mips64el-linux-gnuabi64' -DCMAKE_CXX_FLAGS=-fPIC -DCMAKE_C_FLAGS=-fPIC -DCMAKE_SHARED_LINKER_FLAGS=-fuse-ld=lld -DCMAKE_EXE_LINKER_FLAGS=-fuse-ld=lld -DCOMPILER_RT_TEST_USE_LLD=ON -DCOMPILER_RT_INCLUDE_TESTS=on -DCOMPILER_RT_TEST_COMPILER_CFLAGS=--target=mips64el-linux-gnuabi64
+```
 
 ## Other systems
 
