@@ -1,3 +1,5 @@
 ```sh
 qemu-system-x86_64 -enable-kvm -m 16384 -smp 8 -cpu host -drive file=~/Images/freebsd.qcow2,if=virtio -net nic,model=virtio -nic user,hostfwd=tcp::2224-:22
+
+pkg install cmake ninja lang/lua54
 ```
