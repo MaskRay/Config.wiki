@@ -3,7 +3,9 @@ On the host,
 qemu-system-x86_64 -enable-kvm -m 16384 -smp 8 -cpu host -drive file=~/Images/alpine.qcow2,if=virtio -net nic -nic user,hostfwd=tcp::2224-:22 -fsdev local,id=Dev,path=$HOME/Dev,security_model=none -device virtio-9p-pci,fsdev=Dev,mount_tag=Dev 
 ```
 ```sh
-apk add alpine-sdk clang cmake git lld
+apk add alpine-sdk clang cmake g++ git lld
+
+apk add exa fzf sudo
 ```
 
 ## llvm
