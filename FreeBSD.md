@@ -3,3 +3,8 @@ qemu-system-x86_64 -enable-kvm -m 16384 -smp 8 -cpu host -drive file=~/Images/fr
 
 pkg install cmake ninja lang/lua54
 ```
+
+To build packages using GNU tools (e.g. neovim)
+```sh
+pkg install autotools gettext pkgconf
+```
