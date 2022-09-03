@@ -11,7 +11,7 @@ cd Config
 
 `apt install libgif-dev libgtk-3-dev libgnutls28-dev libjpeg-dev libxpm-dev texinfo`
 
-`apt install libgccjit-10-dev`
+`apt install libgccjit-11-dev`
 
 ```zsh
 mkdir -p ~/Dev/Emacs
@@ -30,7 +30,7 @@ make -j
 ```
 
 ```zsh
-git clone --depth=1 --branch=develop https://github.com/hlissner/doom-emacs ~/.emacs.d
+git clone --depth=1 https://github.com/hlissner/doom-emacs ~/.emacs.d
 ```
 
 ## Neovim
