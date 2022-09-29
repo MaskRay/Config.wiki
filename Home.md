@@ -11,7 +11,7 @@ cd Config
 
 `apt install libgif-dev libgtk-3-dev libgnutls28-dev libjpeg-dev libxpm-dev texinfo`
 
-`apt install libgccjit-11-dev`
+`apt install libgccjit-12-dev`
 
 ```zsh
 mkdir -p ~/Dev/Emacs
