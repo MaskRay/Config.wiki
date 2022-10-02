@@ -1,6 +1,11 @@
 On the host,
-```ash
+```sh
 qemu-system-x86_64 -enable-kvm -m 16384 -smp 8 -cpu host -bios /usr/share/ovmf/OVMF.fd -drive file=~/Images/gentoo.qcow2,if=virtio -net nic,model=virtio -nic user,hostfwd=tcp::2224-:22 -fsdev local,id=Dev,path=$HOME/Dev,security_model=none -device virtio-9p-pci,fsdev=Dev,mount_tag=Dev
+```
+
+On the guest,
+```sh
+sudo mount -t 9p Dev /home/ray/Dev -o trans=virtio,msize=$[5*1024*1024]
 ```
 
 # Installation
