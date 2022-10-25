@@ -159,6 +159,8 @@ rsync -a ${from}:llvm/.ccls-cache/@home@ray@llvm/ .ccls-cache/@home@ray@llvm/
 
 ```sh
 llvm/utils/gn/get.py
+llvm/utils/gn/gn.py gen /tmp/out/gn
+
 llvm/utils/gn/gn.py format llvm/utils/gn/secondary/llvm/tools/*/BUILD.gn
 ```
 
