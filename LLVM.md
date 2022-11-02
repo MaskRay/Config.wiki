@@ -192,6 +192,8 @@ cmake -GNinja -H. -BGLLVM -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=gclang -
 
 <https://chromium.googlesource.com/chromium/src/+/master/docs/linux/build_instructions.md>
 
+<https://source.chromium.org/chromium/chromium/src/+/HEAD:build/config/compiler/BUILD.gn>
+
 * Make sure that `.gclient` includes `target_os = [..., "android"]`. If not, run `gclient runhooks`.
 * `cd ~/chromium/src; PATH=~/projects/depot_tools:$PATH gclient sync`
 * Run `tools/clang/scripts/build.py --llvm-force-head-revision --with-android=True --without-fuchsia` to get `third_party/llvm`
