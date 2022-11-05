@@ -67,3 +67,42 @@ Use `lsinitramfs path/to/initramfs` (from initramfs-tools) to list files in an i
 make -j$(nproc) O=/tmp/linux/perf ARCH=x86_64 -C tools/perf
 ```
 Note: don't use a kernel build directory.
+
+## kbuild performance
+
+<https://lkml.org/lkml/2018/5/2/74> from Ingo Molnar:
+
+First I make sure that cpufreq is set to 'performance':
+
+```sh
+for ((cpu=0; cpu<120; cpu++)); do
+  G=/sys/devices/system/cpu/cpu$cpu/cpufreq/scaling_governor
+  [ -f $G ] && echo performance > $G
+done
+```
+
+Then I copy a kernel tree to /tmp (ramfs) as root:
+
+```
+cd /tmp
+rm -rf linux
+git clone ~/linux linux
+cd linux
+make defconfig >/dev/null
+```
+
+... and then we can build the kernel in such a loop (as root again):
+
+```sh
+perf stat --repeat 10 --null --pre		'\
+  cp -a kernel ../kernel.copy.$(date +%s);	 \
+  rm -rf *;					 \
+  git checkout .;				 \
+  echo 1 > /proc/sys/vm/drop_caches;		 \
+  find ../kernel* -type f | xargs cat >/dev/null;  \
+  make -j kernel >/dev/null;			 \
+  make clean >/dev/null 2>&1;			 \
+  sync						'\
+  						 \
+  make -j16 >/dev/null
+```
