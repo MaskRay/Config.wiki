@@ -5,6 +5,11 @@ git config blame.ignoreRevsFile .git-blame-ignore-revs
 git config feature.manyFiles true
 ```
 
+```sh
+# lldb docs use sphinx-automodapi
+pip3 install --user sphinx sphinx-automodapi
+```
+
 My `configure-llvm`:
 ```zsh
 #!/bin/zsh
@@ -136,6 +141,11 @@ cmake -GNinja -Sllvm -B/tmp/out/rv64 -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMP
 sparc64-unknown-linux-gnu cross toolchain
 ```zsh
 cmake -GNinja -Sllvm -B/tmp/out/sparc64 -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/sparc64-linux-gnu-g++ -DCMAKE_C_COMPILER=/usr/bin/sparc64-linux-gnu-gcc -DCMAKE_CROSSCOMPILING=on -DCMAKE_INSTALL_PREFIX=/tmp/opt/sparc64 -DLLVM_TARGETS_TO_BUILD=Sparc -DLLVM_DEFAULT_TARGET_TRIPLE=sparc64-unknown-linux-gnu -DLLVM_TARGET_ARCH=Sparc -DLLVM_TABLEGEN=/tmp/RelA/bin/llvm-tblgen -DCLANG_TABLEGEN=/tmp/RelA/bin/clang-tblgen -DLLVM_ENABLE_PROJECTS='clang;compiler-rt'
+```
+
+Benchmark
+```zsh
+configure-llvm custom2 -DLLVM_TARGETS_TO_BUILD=host -DCMAKE_INSTALL_PREFIX=/tmp/opt/custom2 -DCMAKE_EXE_LINKER_FLAGS=~/Dev/mimalloc/out/release/libmalloc.a -DLLVM_ENABLE_PIC=off -DCMAKE_CXX_FLAGS=-fno-asynchrounous-unwind-tables
 ```
 
 Copy ccls-cache built from a powerful machine to an underpowered machine.
