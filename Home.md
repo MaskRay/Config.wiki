@@ -211,11 +211,11 @@ LDFLAGS += -specs ~/Dev/Bin/musl-gcc.specs
 (cd test; ln -s ~/Dev/Bin/radare2-testbins bins)
 
 ## ASAN
-CFLAGS='-fsanitize=address,undefined -gsplit-dwarf' LDFLAGS='-fuse-ld=lld' meson . ASAN --buildtype=debug --prefix ~/.config/radare2/ASAN -Db_lundef=false
+CFLAGS='-fsanitize=address,undefined -gsplit-dwarf' LDFLAGS='-fuse-ld=lld' meson . out/asan --buildtype=debug --prefix ~/.opt/radare2/asan -Db_lundef=false
 ## Debug
-CFLAGS=-gsplit-dwarf meson . Debug --buildtype=debug --prefix ~/.config/radare2/Debug
+CFLAGS=-gsplit-dwarf meson . out/debug --buildtype=debug --prefix ~/.opt/radare2/debug
 ## Release
-meson . Release --buildtype=release --prefix ~/.config/radare2/Release
+meson . out/release --buildtype=release --prefix ~/.opt/radare2/release
 ```
 
 ```zsh
