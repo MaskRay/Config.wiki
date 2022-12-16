@@ -1,3 +1,12 @@
+## Build modes
+
+Common build modes which are worth testing for fiddling with build systems.
+
+* default
+* `-DBUILD_SHARED_LIBS=on`
+* `-DLLVM_LINK_LLVM_DYLIB=on`
+* (asan) `-DLLVM_USE_SANITIZER=Address -DLLVM_ENABLE_RUNTIMES=`
+
 ## Configuration
 
 ```sh
@@ -7,7 +16,7 @@ git config feature.manyFiles true
 
 ```sh
 # lldb docs use sphinx-automodapi
-pip3 install --user sphinx sphinx-automodapi
+pip3 install --user recommonmark sphinx sphinx-automodapi
 ```
 
 My `configure-llvm`:
@@ -15,7 +24,7 @@ My `configure-llvm`:
 #!/bin/zsh
 dry_run=
 COMMON=(-GNinja -DLLVM_APPEND_VC_REV=OFF -DLLVM_ENABLE_LLD=On -DPython3_EXECUTABLE=/usr/bin/python3 -DLIBOMPTARGET_BUILD_DEVICERTL_BCLIB=off -DLIBOMPTARGET_BUILD_AMDGPU_PLUGIN=off -DLIBOMPTARGET_BUILD_CUDA_PLUGIN=off)
-PROJECTS=(-DLLVM_ENABLE_PROJECTS='bolt;clang;clang-tools-extra;flang;lldb;lld;compiler-rt;openmp;mlir;polly;cross-project-tests' -DLLVM_ENABLE_RUNTIMES='libcxx;libcxxabi;libunwind')
+PROJECTS=(-DLLVM_ENABLE_PROJECTS='bolt;clang;clang-tools-extra;flang;lldb;lld;compiler-rt;mlir;polly;libc;cross-project-tests' -DLLVM_ENABLE_RUNTIMES='openmp;libcxx;libcxxabi;libunwind')
 SKIP=(-DCLANG_ENABLE_ARCMT=off -DCLANG_ENABLE_STATIC_ANALYZER=off)
 
 if [[ $1 == --light ]]; then
@@ -50,8 +59,8 @@ if [[ $1 == stable ]]; then
 
 # Build with stable clang/lld
 elif [[ $1 == preset ]]; then
-  cmake -Sllvm -B/tmp/RelA -DCMAKE_BUILD_TYPE=Release ${LLVM} -DLLVM_ENABLE_ASSERTIONS=on -DLLVM_ENABLE_SPHINX=ON -DLLVM_BINUTILS_INCDIR=$HOME/Dev/binutils-gdb/include -DLLVM_OPTIMIZED_TABLEGEN=Off -DLLVM_EXPERIMENTAL_TARGETS_TO_BUILD='ARC;AVR;LoongArch' -DLIBCXX_ABI_VERSION=2
-  cmake -Sllvm -B/tmp/Debug -DBUILD_SHARED_LIBS=On -DCMAKE_BUILD_TYPE=Debug ${LLVM} ${SKIP} -DCMAKE_CXX_FLAGS_DEBUG='-g -fno-limit-debug-info' -DCMAKE_{EXE,SHARED}_LINKER_FLAGS=-Wl,--gdb-index -DCMAKE_EXPORT_COMPILE_COMMANDS=On -DCOMPILER_RT_DEBUG=On -DLLVM_USE_SPLIT_DWARF=On -DLLVM_BINUTILS_INCDIR=$HOME/Dev/binutils-gdb/include -DLLVM_ENABLE_EXPENSIVE_CHECKS=on -DLLVM_OPTIMIZE_SANITIZED_BUILDS=OFF -DLLVM_EXPERIMENTAL_TARGETS_TO_BUILD='LoongArch' 
+  cmake -Sllvm -B/tmp/Rel -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/tmp/opt/Rel ${LLVM} -DLLVM_BUILD_EXAMPLES=on -DLLVM_ENABLE_ASSERTIONS=on -DLLVM_ENABLE_SPHINX=ON -DLLVM_BINUTILS_INCDIR=$HOME/Dev/binutils-gdb/include -DLLVM_OPTIMIZED_TABLEGEN=Off -DLLVM_EXPERIMENTAL_TARGETS_TO_BUILD='ARC;AVR;DirectX;LoongArch;M68k;Xtensa' -DLIBCXX_ABI_VERSION=2
+  cmake -Sllvm -B/tmp/Debug -DBUILD_SHARED_LIBS=On -DCMAKE_BUILD_TYPE=Debug ${LLVM} ${SKIP} -DCMAKE_CXX_FLAGS_DEBUG='-g -fno-limit-debug-info' -DCMAKE_{EXE,SHARED}_LINKER_FLAGS=-Wl,--gdb-index -DCMAKE_EXPORT_COMPILE_COMMANDS=On -DCOMPILER_RT_DEBUG=On -DLLVM_USE_SPLIT_DWARF=On -DLLVM_BINUTILS_INCDIR=$HOME/Dev/binutils-gdb/include -DLLVM_OPTIMIZE_SANITIZED_BUILDS=OFF -DLLVM_EXPERIMENTAL_TARGETS_TO_BUILD='ARC;AVR;LoongArch;M68k;Xtensa' 
 elif [[ $1 == laptop ]]; then
   cmake -Sllvm -B~/llvm/out/debug -DBUILD_SHARED_LIBS=On -DCMAKE_BUILD_TYPE=Debug ${LLVM} ${SKIP} -DCMAKE_SYSROOT=$HOME/src/.sysroot -DCMAKE_C_COMPILER=$HOME/src/chromeclang/third_party/llvm-build/Release+Asserts/bin/clang -DCMAKE_CXX_COMPILER=$HOME/src/chromeclang/third_party/llvm-build/Release+Asserts/bin/clang++ -DCMAKE_{EXE,SHARED}_LINKER_FLAGS=-Wl,--gdb-index -DCMAKE_EXPORT_COMPILE_COMMANDS=On -DCOMPILER_RT_DEBUG=On -DLLVM_PARALLEL_LINK_JOBS=2 -DLLVM_USE_SPLIT_DWARF=On -DLLVM_OPTIMIZE_SANITIZED_BUILDS=OFF
 elif [[ $1 == static-debug ]]; then
@@ -70,82 +79,31 @@ elif [[ $1 == custom* ]]; then
 
 # Build with a stage-1 clang/lld
 elif [[ $1 == s2-debug ]]; then
-  LLVM=("${COMMON[@]}" -DCMAKE_CXX_COMPILER=/tmp/RelA/bin/clang++ -DCMAKE_C_COMPILER=/tmp/RelA/bin/clang -DLLVM_OPTIMIZED_TABLEGEN=On -DLLVM_ENABLE_PROJECTS='clang;clang-tools-extra;lld;compiler-rt')
-  cmake -Sllvm -B/tmp/out/s2 -DCMAKE_BUILD_TYPE=Debug ${LLVM} -DCMAKE_CXX_FLAGS='-g --stdlib=libc++' -DCMAKE_{EXE,SHARED}_LINKER_FLAGS=--stdlib=libc++ -DLLVM_ENABLE_ASSERTIONS=on -DLLVM_OPTIMIZE_SANITIZED_BUILDS=Off
+  LLVM=("${COMMON[@]}" -DCMAKE_CXX_COMPILER=/tmp/Rel/bin/clang++ -DCMAKE_C_COMPILER=/tmp/Rel/bin/clang -DLLVM_OPTIMIZED_TABLEGEN=On -DLLVM_ENABLE_PROJECTS='clang;clang-tools-extra;lld;compiler-rt')
+  cmake -Sllvm -B/tmp/out/s2 -DCMAKE_BUILD_TYPE=Debug ${LLVM} -DCMAKE_CXX_FLAGS='-g -stdlib=libc++' -DCMAKE_{EXE,SHARED}_LINKER_FLAGS=-stdlib=libc++ -DLLVM_ENABLE_ASSERTIONS=on -DLLVM_OPTIMIZE_SANITIZED_BUILDS=Off
+elif [[ $1 == s2-release ]]; then
+  LLVM=("${COMMON[@]}" -DCMAKE_CXX_COMPILER=/tmp/Rel/bin/clang++ -DCMAKE_C_COMPILER=/tmp/Rel/bin/clang -DLLVM_ENABLE_PROJECTS='clang;clang-tools-extra;lld;compiler-rt')
+  cmake -Sllvm -B/tmp/out/s2-release -DCMAKE_BUILD_TYPE=Release ${LLVM} -DCMAKE_CXX_FLAGS='-stdlib=libc++' -DCMAKE_{EXE,SHARED}_LINKER_FLAGS=-stdlib=libc++ -DLLVM_ENABLE_ASSERTIONS=on
+elif [[ $1 == s2-asan ]]; then
+  # ninja clang lld asan compiler-rt-headers
+  cmake -Sllvm -B/tmp/out/s2-asan -DCMAKE_BUILD_TYPE=RelWithDebInfo ${LLVM} ${SKIP} -DCMAKE_CXX_COMPILER=/tmp/Rel/bin/clang++ -DCMAKE_C_COMPILER=/tmp/Rel/bin/clang -DLLVM_USE_SANITIZER=Address -DLLVM_OPTIMIZE_SANITIZED_BUILDS=Off -DLLVM_ENABLE_PROJECTS='clang;lld;clang-tools-extra'
+elif [[ $1 == s3-asan ]]; then
+  # ninja clang lld asan compiler-rt-headers
+  cmake -Sllvm -B/tmp/out/s3-asan -DCMAKE_BUILD_TYPE=RelWithDebInfo ${LLVM} ${SKIP} -DCMAKE_CXX_COMPILER=/tmp/Rel/bin/clang++ -DCMAKE_C_COMPILER=/tmp/Rel/bin/clang -DLLVM_USE_SANITIZER=Address -DLLVM_OPTIMIZE_SANITIZED_BUILDS=Off -DLLVM_ENABLE_PROJECTS='clang;lld;clang-tools-extra'
 elif [[ $1 == s2-custom* ]]; then
   rm -fr /tmp/out/$1
-  cmake -Sllvm -B/tmp/out/$1 -DCMAKE_BUILD_TYPE=Release ${LLVM} -DCMAKE_CXX_COMPILER=/tmp/RelA/bin/clang++ -DCMAKE_C_COMPILER=/tmp/RelA/bin/clang "${@:2}"
+  cmake -Sllvm -B/tmp/out/$1 -DCMAKE_BUILD_TYPE=Release ${LLVM} -DCMAKE_CXX_COMPILER=/tmp/Rel/bin/clang++ -DCMAKE_C_COMPILER=/tmp/Rel/bin/clang "${@:2}"
 fi
 ```
 
 ```zsh
-# Configure /tmp/RelA and /tmp/Debug
+# Configure /tmp/Rel and /tmp/Debug
 configure-llvm preset
-```
-
-msan
-```zsh
-ninja -C out/stable clang lld msan compiler-rt-headers
-
-LLVM_COMMON=(-GNinja -DCMAKE_CXX_COMPILER=$HOME/llvm/out/stable/bin/clang++ -DCMAKE_C_COMPILER=$HOME/llvm/out/stable/bin/clang -DCMAKE_CXX_ARCHIVE_CREATE="$HOME/llvm/out/stable/bin/llvm-ar qcS --thin <TARGET> <OBJECTS>" -DCMAKE_CXX_ARCHIVE_FINISH=: -DLLVM_APPEND_VC_REV=OFF -DLLVM_ENABLE_LLD=On -DLLVM_TARGETS_TO_BUILD=host -DLLVM_TABLEGEN=/tmp/RelA/bin/llvm-tblgen -DCLANG_ENABLE_ARCMT=off -DCLANG_ENABLE_STATIC_ANALYZER=off -DCLANG_TABLEGEN=/tmp/RelA/bin/clang-tblgen)
-
-libcxx_out=$PWD/out/msan-libcxx
-# cmake -Hllvm -B$libcxx_out $LLVM_COMMON -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS='libcxx;libcxxabi' -DLLVM_USE_SANITIZER=Memory
-cmake -Sruntimes -B$libcxx_out $LLVM_COMMON -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_RUNTIMES='libcxx;libcxxabi' -DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=on -DLLVM_USE_SANITIZER=Memory
-ninja -C $libcxx_out cxx cxxabi
-
-sanitizer_ldflags="-Wl,--rpath=$libcxx_out/lib/x86_64-unknown-linux-gnu -L$libcxx_out/lib/x86_64-unknown-linux-gnu -lc++abi"
-sanitizer_cflags="-nostdinc++ -isystem$libcxx_out/include/x86_64-unknown-linux-gnu/c++/v1 -isystem$libcxx_out/include/c++/v1"
-# See http://llvm.org/bugs/show_bug.cgi?id=19071, http://www.cmake.org/Bug/view.php?id=15264
-sanitizer_cflags="$sanitizer_cflags $sanitizer_ldflags -fsanitize=memory -w"
-cmake -Hllvm -B/tmp/out/msan ${LLVM_COMMON} -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS='clang;lld' -DCMAKE_C_FLAGS=$sanitizer_cflags -DCMAKE_CXX_FLAGS=$sanitizer_cflags -DCMAKE_EXE_LINKER_FLAGS=$sanitizer_ldflags -DCMAKE_SHARED_LINKER_FLAGS=$sanitizer_ldflags -DLLVM_ENABLE_LIBCXX=On -DLLVM_USE_SPLIT_DWARF=On -DLLVM_USE_SANITIZER=Memory
-```
-
-* `-DBUILD_SHARED_LIBS` for building `libLLVM*.so` `libclang*.so` instead of `libLLVM*.a` `libclang*.a`
-* `-DLLVM_ENABLE_LLD` for faster linking
-* `-DLLVM_USE_SPLIT_DWARF` faster linking for `Debug` `RelWithDebInfo`. Don't use it for `Release`.
-* `-DLLVM_PARALLEL_LINK_JOBS=1` if memory is small
-* `-Wl,--gdb-index` for speeding up gdb
-* `-DCMAKE_CXX_FLAGS=--stdlib=libc++ -DCMAKE_{EXE,SHARED}_LINKER_FLAGS=--stdlib=libc++`: Make clang default to libc++
-* `-DCMAKE_CXX_ARCHIVE_CREATE="$HOME/Stable/bin/llvm-ar qc --thin <TARGET> <OBJECTS>" -DCMAKE_CXX_ARCHIVE_FINISH=:` uses thin archives, which make the output directory much smaller. However, this is not suitable for `ninja install` (used by downstream projects like Halide).
-
-arm-linux-gnueabihf cross toolchain
-```zsh
-cmake -GNinja -Hllvm -B/tmp/out/arm -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/arm-linux-gnueabihf-g++-9 -DCMAKE_C_COMPILER=/usr/bin/arm-linux-gnueabihf-gcc-9 -DCMAKE_CROSSCOMPILING=on -DCMAKE_INSTALL_PREFIX=/tmp/opt/arm -DLLVM_TARGETS_TO_BUILD=ARM -DLLVM_DEFAULT_TARGET_TRIPLE=arm-linux-gnueabihf -DLLVM_TARGET_ARCH=ARM -DLLVM_TABLEGEN=/tmp/RelA/bin/llvm-tblgen -DCLANG_TABLEGEN=/tmp/RelA/bin/clang-tblgen -DLLVM_ENABLE_PROJECTS='clang;libcxx;libcxxabi;compiler-rt;libunwind'
-```
-
-mips32el-unknown-linux-gnu cross toolchain
-```zsh
-cmake -GNinja -Sllvm -B/tmp/out/mips32 -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/mipsel-linux-gnu-g++ -DCMAKE_C_COMPILER=/usr/bin/mipsel-linux-gnu-gcc -DCMAKE_CROSSCOMPILING=on -DCMAKE_INSTALL_PREFIX=/tmp/opt/mips -DLLVM_TARGETS_TO_BUILD=Mips -DLLVM_DEFAULT_TARGET_TRIPLE=mipsel-unknown-linux-gnu -DLLVM_TARGET_ARCH=Mips -DLLVM_TABLEGEN=/tmp/RelA/bin/llvm-tblgen -DCLANG_TABLEGEN=/tmp/RelA/bin/clang-tblgen -DLLVM_ENABLE_PROJECTS='clang;compiler-rt'
-```
-
-mips64-unknown-linux-gnuabi64 cross toolchain
-```zsh
-cmake -GNinja -Sllvm -B/tmp/out/mips64 -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/mips64-linux-gnuabi64-g++ -DCMAKE_C_COMPILER=/usr/bin/mips64-linux-gnuabi64-gcc -DCMAKE_CROSSCOMPILING=on -DCMAKE_INSTALL_PREFIX=/tmp/opt/mips64 -DLLVM_TARGETS_TO_BUILD=Mips -DLLVM_DEFAULT_TARGET_TRIPLE=mips64-unknown-linux-gnuabi64 -DLLVM_TARGET_ARCH=Mips -DLLVM_TABLEGEN=/tmp/RelA/bin/llvm-tblgen -DCLANG_TABLEGEN=/tmp/RelA/bin/clang-tblgen -DLLVM_ENABLE_PROJECTS='clang;compiler-rt'
-```
-
-mips64el-unknown-linux-gnuabi64 cross toolchain
-```zsh
-cmake -GNinja -Sllvm -B/tmp/out/mips64el -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/mips64el-linux-gnuabi64-g++ -DCMAKE_C_COMPILER=/usr/bin/mips64el-linux-gnuabi64-gcc -DCMAKE_CROSSCOMPILING=on -DCMAKE_INSTALL_PREFIX=/tmp/opt/mips64el -DLLVM_TARGETS_TO_BUILD=Mips -DLLVM_DEFAULT_TARGET_TRIPLE=mips64el-unknown-linux-gnuabi64 -DLLVM_TARGET_ARCH=Mips -DLLVM_TABLEGEN=/tmp/RelA/bin/llvm-tblgen -DCLANG_TABLEGEN=/tmp/RelA/bin/clang-tblgen -DLLVM_ENABLE_PROJECTS='clang;compiler-rt'
-
-# How to use runtimes/? Failed attempt:
-#cmake -GNinja -Sruntimes -B/tmp/out/mips64el -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/mips64el-linux-gnuabi64-g++ -DCMAKE_C_COMPILER=/usr/bin/mips64el-linux-gnuabi64-gcc -DCMAKE_CROSSCOMPILING=on -DCMAKE_INSTALL_PREFIX=/tmp/opt/mips64el -DLLVM_ENABLE_RUNTIMES=compiler-rt -DLLVM_TARGETS_TO_BUILD=Sparc -D{LLVM_BUILTIN_TARGETS,LLVM_RUNTIME_TARGETS}=mips64el-unknown-linux-gnuabi64 -DLLVM_DEFAULT_TARGET_TRIPLE=mips64el-unknown-linux-gnuabi64
-PATH=/tmp/RelA/bin:$PATH cmake -GNinja -Sruntimes -B/tmp/out/mips64el -DCMAKE_BUILD_TYPE=Release -DCMAKE_CROSSCOMPILING=on -DCMAKE_INSTALL_PREFIX=/tmp/opt/mips64el -DLLVM_ENABLE_RUNTIMES=compiler-rt -DLLVM_TARGETS_TO_BUILD=Sparc -D{LLVM_BUILTIN_TARGETS,LLVM_RUNTIME_TARGETS}=mips64el-unknown-linux-gnuabi64 -DLLVM_DEFAULT_TARGET_TRIPLE=mips64el-unknown-linux-gnuabi64
-```
-
-riscv64-unknown-linux-gnu cross toolchain
-```zsh
-cmake -GNinja -Sllvm -B/tmp/out/rv64 -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/riscv64-linux-gnu-g++ -DCMAKE_C_COMPILER=/usr/bin/riscv64-linux-gnu-gcc -DCMAKE_CROSSCOMPILING=on -DCMAKE_INSTALL_PREFIX=/tmp/opt/rv64 -DLLVM_TARGETS_TO_BUILD=RISCV -DLLVM_DEFAULT_TARGET_TRIPLE=riscv64-unknown-linux-gnu -DLLVM_TARGET_ARCH=riscv64 -DLLVM_TABLEGEN=/tmp/RelA/bin/llvm-tblgen -DCLANG_TABLEGEN=/tmp/RelA/bin/clang-tblgen -DLLVM_ENABLE_PROJECTS='clang;compiler-rt'
-```
-
-sparc64-unknown-linux-gnu cross toolchain
-```zsh
-cmake -GNinja -Sllvm -B/tmp/out/sparc64 -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/sparc64-linux-gnu-g++ -DCMAKE_C_COMPILER=/usr/bin/sparc64-linux-gnu-gcc -DCMAKE_CROSSCOMPILING=on -DCMAKE_INSTALL_PREFIX=/tmp/opt/sparc64 -DLLVM_TARGETS_TO_BUILD=Sparc -DLLVM_DEFAULT_TARGET_TRIPLE=sparc64-unknown-linux-gnu -DLLVM_TARGET_ARCH=Sparc -DLLVM_TABLEGEN=/tmp/RelA/bin/llvm-tblgen -DCLANG_TABLEGEN=/tmp/RelA/bin/clang-tblgen -DLLVM_ENABLE_PROJECTS='clang;compiler-rt'
 ```
 
 Benchmark
 ```zsh
-configure-llvm custom2 -DLLVM_TARGETS_TO_BUILD=host -DCMAKE_INSTALL_PREFIX=/tmp/opt/custom2 -DCMAKE_EXE_LINKER_FLAGS=~/Dev/mimalloc/out/release/libmalloc.a -DLLVM_ENABLE_PIC=off -DCMAKE_CXX_FLAGS=-fno-asynchrounous-unwind-tables
+configure-llvm custom2 -DLLVM_TARGETS_TO_BUILD=host -DCMAKE_INSTALL_PREFIX=/tmp/opt/custom2 -DCMAKE_EXE_LINKER_FLAGS=~/Dev/mimalloc/out/release/libmimalloc.a -DLLVM_ENABLE_PIC=off -DCMAKE_CXX_FLAGS=-fno-asynchronous-unwind-tables
 ```
 
 Copy ccls-cache built from a powerful machine to an underpowered machine.
@@ -165,7 +123,108 @@ mkdir -p .ccls-cache
 rsync -a ${from}:llvm/.ccls-cache/@home@ray@llvm/ .ccls-cache/@home@ray@llvm/
 ```
 
-## gn
+### MemorySanitizer
+
+Use either of `-DLLVM_USE_SANITIZER={Memory,MemoryWithOrigins}`. For symbolization, use `-g1`.
+```zsh
+ninja -C ~/llvm/out/stable llvm-ar clang lld msan compiler-rt-headers
+
+LLVM_COMMON=(-GNinja -DCMAKE_CXX_COMPILER=$HOME/llvm/out/stable/bin/clang++ -DCMAKE_C_COMPILER=$HOME/llvm/out/stable/bin/clang -DCMAKE_CXX_ARCHIVE_CREATE="$HOME/llvm/out/stable/bin/llvm-ar qcS --thin <TARGET> <OBJECTS>" -DCMAKE_CXX_ARCHIVE_FINISH=: -DLLVM_APPEND_VC_REV=OFF -DLLVM_ENABLE_LLD=On -DLLVM_TARGETS_TO_BUILD=host -DLLVM_TABLEGEN=/tmp/Rel/bin/llvm-tblgen -DCLANG_ENABLE_ARCMT=off -DCLANG_ENABLE_STATIC_ANALYZER=off -DCLANG_TABLEGEN=/tmp/Rel/bin/clang-tblgen)
+
+libcxx_out=$HOME/llvm/out/msan-libcxx
+cmake -Sruntimes -B$libcxx_out $LLVM_COMMON -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_RUNTIMES='libcxx;libcxxabi' -DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=on -DLLVM_USE_SANITIZER=Memory
+ninja -C $libcxx_out cxx cxxabi
+
+sanitizer_ldflags="-Wl,--rpath=$libcxx_out/lib/x86_64-unknown-linux-gnu -L$libcxx_out/lib/x86_64-unknown-linux-gnu -lc++abi"
+sanitizer_cflags="-nostdinc++ -isystem$libcxx_out/include/x86_64-unknown-linux-gnu/c++/v1 -isystem$libcxx_out/include/c++/v1"
+# See http://llvm.org/bugs/show_bug.cgi?id=19071, http://www.cmake.org/Bug/view.php?id=15264
+sanitizer_cflags="$sanitizer_cflags $sanitizer_ldflags -fsanitize=memory -w"
+cmake -Hllvm -B/tmp/out/msan ${LLVM_COMMON} -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS='clang;lld' -DCMAKE_C_FLAGS=$sanitizer_cflags -DCMAKE_CXX_FLAGS=$sanitizer_cflags -DCMAKE_EXE_LINKER_FLAGS=$sanitizer_ldflags -DCMAKE_SHARED_LINKER_FLAGS=$sanitizer_ldflags -DLLVM_ENABLE_LIBCXX=On -DLLVM_USE_SPLIT_DWARF=On -DLLVM_USE_SANITIZER=Memory
+```
+
+* `-DBUILD_SHARED_LIBS` for building `libLLVM*.so` `libclang*.so` instead of `libLLVM*.a` `libclang*.a`
+* `-DLLVM_ENABLE_LLD` for faster linking
+* `-DLLVM_USE_SPLIT_DWARF` faster linking for `Debug` `RelWithDebInfo`. Don't use it for `Release`.
+* `-DLLVM_PARALLEL_LINK_JOBS=1` if memory is small
+* `-Wl,--gdb-index` for speeding up gdb
+* `-DCMAKE_CXX_FLAGS=--stdlib=libc++ -DCMAKE_{EXE,SHARED}_LINKER_FLAGS=--stdlib=libc++`: Build clang with libc++
+* `-DCMAKE_CXX_ARCHIVE_CREATE="$HOME/Stable/bin/llvm-ar qc --thin <TARGET> <OBJECTS>" -DCMAKE_CXX_ARCHIVE_FINISH=:` uses thin archives, which make the output directory much smaller. However, this is not suitable for `ninja install` (used by downstream projects like Halide) and some compiler-rt `-fuse-ld=bfd` tests
+
+## Cross compilation
+
+### `LLVM_ENABLE_PROJECTS`
+
+The following instructions uses `LLVM_ENABLE_PROJECTS` with `-DCMAKE_CROSSCOMPILING=on -DLLVM_DEFAULT_TARGET_TRIPLE=... -DLLVM_TARGET_ARCH=...` to cross compile for the specified target.
+Clang is built, so the process is very slow.
+
+arm-linux-gnueabihf cross toolchain
+```zsh
+cmake -GNinja -Hllvm -B/tmp/out/arm -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/arm-linux-gnueabihf-g++-9 -DCMAKE_C_COMPILER=/usr/bin/arm-linux-gnueabihf-gcc-9 -DCMAKE_CROSSCOMPILING=on -DCMAKE_INSTALL_PREFIX=/tmp/opt/arm -DLLVM_TARGETS_TO_BUILD=ARM -DLLVM_DEFAULT_TARGET_TRIPLE=arm-linux-gnueabihf -DLLVM_TARGET_ARCH=ARM -DLLVM_TABLEGEN=/tmp/Rel/bin/llvm-tblgen -DCLANG_TABLEGEN=/tmp/Rel/bin/clang-tblgen -DLLVM_ENABLE_PROJECTS='clang;libcxx;libcxxabi;compiler-rt'
+```
+
+mips32el-unknown-linux-gnu cross toolchain
+```zsh
+cmake -GNinja -Sllvm -B/tmp/out/mips32 -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/mipsel-linux-gnu-g++ -DCMAKE_C_COMPILER=/usr/bin/mipsel-linux-gnu-gcc -DCMAKE_CROSSCOMPILING=on -DCMAKE_INSTALL_PREFIX=/tmp/opt/mips -DLLVM_TARGETS_TO_BUILD=Mips -DLLVM_DEFAULT_TARGET_TRIPLE=mipsel-unknown-linux-gnu -DLLVM_TARGET_ARCH=Mips -DLLVM_TABLEGEN=/tmp/Rel/bin/llvm-tblgen -DCLANG_TABLEGEN=/tmp/Rel/bin/clang-tblgen -DLLVM_ENABLE_PROJECTS='clang;compiler-rt'
+```
+
+mips64-unknown-linux-gnuabi64 cross toolchain
+```zsh
+cmake -GNinja -Sllvm -B/tmp/out/mips64 -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/mips64-linux-gnuabi64-g++ -DCMAKE_C_COMPILER=/usr/bin/mips64-linux-gnuabi64-gcc -DCMAKE_CROSSCOMPILING=on -DCMAKE_INSTALL_PREFIX=/tmp/opt/mips64 -DLLVM_TARGETS_TO_BUILD=Mips -DLLVM_DEFAULT_TARGET_TRIPLE=mips64-unknown-linux-gnuabi64 -DLLVM_TARGET_ARCH=Mips -DLLVM_TABLEGEN=/tmp/Rel/bin/llvm-tblgen -DCLANG_TABLEGEN=/tmp/Rel/bin/clang-tblgen -DLLVM_ENABLE_PROJECTS='clang;compiler-rt'
+```
+
+mips64el-unknown-linux-gnuabi64 cross toolchain
+```zsh
+cmake -GNinja -Sllvm -B/tmp/out/mips64el -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/mips64el-linux-gnuabi64-g++ -DCMAKE_C_COMPILER=/usr/bin/mips64el-linux-gnuabi64-gcc -DCMAKE_CROSSCOMPILING=on -DCMAKE_INSTALL_PREFIX=/tmp/opt/mips64el -DLLVM_TARGETS_TO_BUILD=Mips -DLLVM_DEFAULT_TARGET_TRIPLE=mips64el-unknown-linux-gnuabi64 -DLLVM_TARGET_ARCH=Mips -DLLVM_TABLEGEN=/tmp/Rel/bin/llvm-tblgen -DCLANG_TABLEGEN=/tmp/Rel/bin/clang-tblgen -DLLVM_ENABLE_PROJECTS='clang;compiler-rt'
+
+# How to use runtimes/? Failed attempt:
+#cmake -GNinja -Sruntimes -B/tmp/out/mips64el -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/mips64el-linux-gnuabi64-g++ -DCMAKE_C_COMPILER=/usr/bin/mips64el-linux-gnuabi64-gcc -DCMAKE_CROSSCOMPILING=on -DCMAKE_INSTALL_PREFIX=/tmp/opt/mips64el -DLLVM_ENABLE_RUNTIMES=compiler-rt -DLLVM_TARGETS_TO_BUILD=Sparc -D{LLVM_BUILTIN_TARGETS,LLVM_RUNTIME_TARGETS}=mips64el-unknown-linux-gnuabi64 -DLLVM_DEFAULT_TARGET_TRIPLE=mips64el-unknown-linux-gnuabi64
+PATH=/tmp/Rel/bin:$PATH cmake -GNinja -Sruntimes -B/tmp/out/mips64el -DCMAKE_BUILD_TYPE=Release -DCMAKE_CROSSCOMPILING=on -DCMAKE_INSTALL_PREFIX=/tmp/opt/mips64el -DLLVM_ENABLE_RUNTIMES=compiler-rt -DLLVM_TARGETS_TO_BUILD=Sparc -D{LLVM_BUILTIN_TARGETS,LLVM_RUNTIME_TARGETS}=mips64el-unknown-linux-gnuabi64 -DLLVM_DEFAULT_TARGET_TRIPLE=mips64el-unknown-linux-gnuabi64
+```
+
+riscv64-unknown-linux-gnu cross toolchain
+```zsh
+cmake -GNinja -Sllvm -B/tmp/out/rv64 -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/riscv64-linux-gnu-g++ -DCMAKE_C_COMPILER=/usr/bin/riscv64-linux-gnu-gcc -DCMAKE_CROSSCOMPILING=on -DCMAKE_INSTALL_PREFIX=/tmp/opt/rv64 -DLLVM_TARGETS_TO_BUILD=RISCV -DLLVM_DEFAULT_TARGET_TRIPLE=riscv64-unknown-linux-gnu -DLLVM_TARGET_ARCH=riscv64 -DLLVM_TABLEGEN=/tmp/Rel/bin/llvm-tblgen -DCLANG_TABLEGEN=/tmp/Rel/bin/clang-tblgen -DLLVM_ENABLE_PROJECTS='clang;compiler-rt'
+```
+
+sparc64-unknown-linux-gnu cross toolchain
+```zsh
+cmake -GNinja -Sllvm -B/tmp/out/sparc64 -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/sparc64-linux-gnu-g++ -DCMAKE_C_COMPILER=/usr/bin/sparc64-linux-gnu-gcc -DCMAKE_CROSSCOMPILING=on -DCMAKE_INSTALL_PREFIX=/tmp/opt/sparc64 -DLLVM_TARGETS_TO_BUILD=Sparc -DLLVM_DEFAULT_TARGET_TRIPLE=sparc64-unknown-linux-gnu -DLLVM_TARGET_ARCH=Sparc -DLLVM_TABLEGEN=/tmp/Rel/bin/llvm-tblgen -DCLANG_TABLEGEN=/tmp/Rel/bin/clang-tblgen -DLLVM_ENABLE_PROJECTS='clang;compiler-rt'
+```
+
+### Standalone compiler-rt
+
+Build compiler-rt mips64el (standalone) with prebuilt llvm-config/clang/lld (`apt install qemu-user-static g++-mips64el-linux-gnuabi64`):
+```sh
+ninja -C /tmp/Rel clang lld llvm-config
+# -fPIC compiled files may have .eh_frame referencing DW.ref.__gxx_personality using the encoding DW_EH_PE_absptr.
+# GNU ld works around this by converting it to DW_EH_PE_sdata4|DW_EH_PE_pcrel. lld doesn't support this conversion.
+cmake -GNinja -Scompiler-rt -B/tmp/out/rt-mips64el -DCMAKE_CROSSCOMPILING=on -DCMAKE_C_COMPILER=/tmp/Rel/bin/clang -DCMAKE_CXX_COMPILER=/tmp/Rel/bin/clang++ -DCMAKE_{ASM,C,CXX}_COMPILER_TARGET=mips64el-unknown-linux-gnuabi64 -DCMAKE_{C,CXX}_FLAGS='-fPIC -D_GNU_SOURCE' -DLLVM_CMAKE_DIR=/tmp/Rel -DLLVM_APPEND_VC_REV=OFF -DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=on -DCOMPILER_RT_DEFAULT_TARGET_ONLY=on -DCOMPILER_RT_EMULATOR='qemu-mips64el-static -L /usr/mips64el-linux-gnuabi64' -DCOMPILER_RT_INCLUDE_TESTS=on -DCOMPILER_RT_TEST_COMPILER_CFLAGS=--target=mips64el-unknown-linux-gnuabi64
+
+ninja -C /tmp/out/rt-mips64el
+ln -s /tmp/out/rt-mips64el/lib/mips64el-unknown-linux-gnuabi64 -t /tmp/Rel/lib/clang/16/lib
+```
+
+```sh
+cmake -GNinja -Scompiler-rt -B/tmp/out/rt-aarch64 -DCMAKE_CROSSCOMPILING=on -DCMAKE_C_COMPILER=/tmp/Rel/bin/clang -DCMAKE_CXX_COMPILER=/tmp/Rel/bin/clang++ -DCMAKE_{ASM,C,CXX}_COMPILER_TARGET=aarch64-unknown-linux-gnu -DCMAKE_{C,CXX}_FLAGS='-fPIC -D_GNU_SOURCE' -DCMAKE_{EXE,SHARED}_LINKER_FLAGS=-fuse-ld=lld -DLLVM_CMAKE_DIR=/tmp/Rel -DLLVM_APPEND_VC_REV=OFF -DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=on -DCOMPILER_RT_DEFAULT_TARGET_ONLY=on -DCOMPILER_RT_EMULATOR='qemu-aarch64-static -L /usr/aarch64-linux-gnu' -DCOMPILER_RT_HAS_LLD=on -DCOMPILER_RT_TEST_USE_LLD=on -DCOMPILER_RT_INCLUDE_TESTS=on -DCOMPILER_RT_TEST_COMPILER_CFLAGS=--target=aarch64-unknown-linux-gnu
+
+ninja -C /tmp/out/rt-aarch64
+ln -s /tmp/out/rt-aarch64/lib/aarch64-unknown-linux-gnu -t /tmp/Rel/lib/clang/16/lib
+```
+
+Don't run `check-asan`. It is a resource hog and likely doesn't work under qemu.
+
+## Unsupported build systems
+
+### Bazel
+
+<https://github.com/llvm/llvm-www/blob/main/proposals/LP0002-BazelBuildConfiguration.md>
+
+```sh
+cd utils/bazel
+bazel-5.0.0 build --config=generic_clang @llvm-project//clang
+```
+
+### gn
 
 ```sh
 llvm/utils/gn/get.py
@@ -177,6 +236,9 @@ llvm/utils/gn/gn.py format llvm/utils/gn/secondary/llvm/tools/*/BUILD.gn
 ## Testing tips
 
 ### `clang/lib/Driver`
+
+`clang/test/Driver` tests are sensitive to `CMAKE_DEFAULT_*` CMake options.
+It's a good idea to test both the default and `CMAKE_DEFAULT_*` set to llvm-project components.
 
 ```sh
 ninja -C /tmp/RelA check-clang-driver
@@ -194,6 +256,12 @@ configure-llvm custom -DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=on -DLLVM_RUNTIME_TAR
 ```zsh
 export LLVM_COMPILER_PATH=~/llvm/Release/bin
 cmake -GNinja -H. -BGLLVM -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=gclang -DCMAKE_CXX_COMPILER=gclang++ -DCMAKE_C_FLAGS='-Xclang -disable-llvm-passes' -DCMAKE_CXX_FLAGS='-Xclang -disable-llvm-passes'
+```
+
+### Build most targets skipping tests
+
+```sh
+for i in llvm clang clang-tools flang lld lldb bolt mlir; do LIT_OPTS='--filter=xxx --allow-empty-runs' ninja -C /tmp/Rel check-$i; done
 ```
 
 ## How to reproduce build bots
@@ -214,16 +282,14 @@ For Windows, `target_os = "win"`.
 
 ### Sanitizers
 
-<https://github.com/google/sanitizers/wiki/SanitizerBotReproduceBuild>
-
 For issues which don't require a bootstrapped compiler, just set `-DLLVM_USE_SANITIZER=`.
 
 MemrorySanitizer is the trickest because it requires an instrumented C++ standard library (read: libc++).
 See `out/msan` above.
 
-Build compiler-rt mips64el with prebuilt llvm-config/clang/lld.
+Test everything which uses `compiler-rt/lib/sanitizer_common/`:
 ```sh
-cmake -GNinja -Scompiler-rt -B/tmp/out/custom1 -DLLVM_CONFIG_PATH=/tmp/RelA/bin/llvm-config -DCMAKE_C_COMPILER=/tmp/RelA/bin/clang -DCMAKE_CXX_COMPILER=/tmp/RelA/bin/clang++ -DCMAKE_C_COMPILER_TARGET=mips64el-linux-gnuabi64 -DCMAKE_CXX_COMPILER_TARGET=mips64el-linux-gnuabi64 '-DCOMPILER_RT_EMULATOR=qemu-mips64el-static -L /usr/mips64el-linux-gnuabi64' -DCMAKE_CXX_FLAGS=-fPIC -DCMAKE_C_FLAGS=-fPIC -DCMAKE_SHARED_LINKER_FLAGS=-fuse-ld=lld -DCMAKE_EXE_LINKER_FLAGS=-fuse-ld=lld -DCOMPILER_RT_TEST_USE_LLD=ON -DCOMPILER_RT_INCLUDE_TESTS=on -DCOMPILER_RT_TEST_COMPILER_CFLAGS=--target=mips64el-linux-gnuabi64
+check-{asan,cfi,dfsan,fuzzer,gwp_asan,hwasan,lsan,memprof,msan,lsan,sanitizer,tsan,ubsan,ubsan-minimal,xray}
 ```
 
 ## Other systems
@@ -238,6 +304,30 @@ apt install software-properties-common
 add-apt-repository ppa:deadsnakes/ppa
 apt install python3.7  # lit needs Python>=3.6
 ```
+
+### Android
+
+<https://github.com/google/sanitizers/wiki/SanitizerBotReproduceBuild> mentions a multi-stage build instruction.
+Prerequisite: `apt install adb jq` (adb for Android).
+
+```sh
+# Ensure `adb devices` lists a device.
+mkdie -p scratch_dir && cd scratch_dir
+# Clone llvm-zorg.
+
+# Comment out `rm_dirs compiler_rt_build_android_$_arch llvm_build_android_$_arch` in llvm-zorg/zorg/buildbot/builders/sanitizers/buildbot_android_functions.sh
+# Comment out `clobber` to not delete the previous build directories.
+BUILDBOT_MONO_REPO_PATH=~/llvm llvm-zorg/zorg/buildbot/builders/sanitizers/buildbot_android.sh
+```
+
+* `android_ndk`: downloaded Android NDK. The toolchain is at `android_ndk/toolchains/llvm/prebuilt/linux-x86_64/`
+* `llvm-project`: used for `llvm_build0`. This repo is cloned even if you specify `BUILDBOT_MONO_REPO_PATH`
+* `llvm_build0`: build stage-1 `clang;compiler-rt;lld` at the latest stable release tag (see `build_clang_at_release_tag`) using a system compiler
+* `llvm_build64`: build stage-2 `clang;lld` using `llvm_build0/bin/clang`
+* `llvm_build_android_aarch64`: build stage-3 `llvm` using `llvm_build64/bin/clang`. The CFLAGS includes `--target=aarch64-linux-android24 --sysroot=$ANDROID_TOOLCHAIN/sysroot --gcc-toolchain=$ANDROID_TOOLCHAIN -B$ANDROID_TOOLCHAIN`
+* `compiler_rt_build_android_aarch64`: build stage-3 `compiler-rt` (standalone) using `llvm_build64/bin/clang`
+
+After a `compiler_rt_build_android_*` directory is available, you may skip `buildbot_android.sh` and run `ANDROID_SERIAL=$(adb devices | grep 'device$' | cut -f1) ninja -C compiler_rt_build_android_aarch64 check-all` instead.
 
 ### Debian 10 i386
 

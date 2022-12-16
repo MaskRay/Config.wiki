@@ -56,6 +56,9 @@ cmake -H. -Bout/release -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER
 # Build with the prebuilt 9.0.0 package
 cmake -H. -Bout/prebuilt-9 -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=$HOME/Stable/bin/clang++ -DCMAKE_PREFIX_PATH=$(realpath ~/llvm-prebuilt/clang+llvm-9.0.0-x86_64-linux-gnu-ubuntu-16.04)
 
+# Build with the prebuilt 15.0.6 package
+cmake -H. -Bout/prebuilt-15 -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=$HOME/Stable/bin/clang++ -DCMAKE_PREFIX_PATH=$HOME/llvm-prebuilt/clang+llvm-15.0.6-x86_64-linux-gnu-ubuntu-18.04
+
 # Debug build with local clang
 LLVM=$(realpath ~/llvm)
 cmake -H. -Bout/debug -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=$HOME/Stable/bin/clang++ -DCMAKE_CXX_FLAGS=-gsplit-dwarf=single -DCMAKE_EXE_LINKER_FLAGS='-fuse-ld=lld -Wl,--gdb-index' -DCMAKE_EXPORT_COMPILE_COMMANDS=On -DCMAKE_PREFIX_PATH="$LLVM/Release;$LLVM/Release/tools/clang;$LLVM/llvm;$LLVM/clang"
@@ -165,20 +168,50 @@ mkdir debug; cd debug
 ```
 
 ```
-# ~/Dev/Bin/musl-gcc.specs
-*srcdir:
-/home/ray/musl
+% cat ~/Util/musl/obj/musl-gcc
+#!/bin/sh
+exec "${REALGCC:-gcc}" "$@" -specs ~/musl/out/debug/lib/musl-gcc.specs
+% cat ~/Util/musl/lib/musl-gcc.specs
+*my_dir:
+/home/maskray/musl
 
-*bindir:
-/home/ray/musl/Debug
+*libdir:
+/home/maskray/musl/out/debug/..
+
+*prefix:
+$(prefix)/..
 
 %rename cpp_options old_cpp_options
 
 *cpp_options:
--nostdinc -isystem %(srcdir)/arch/x86_64 -isystem %(srcdir)/arch/generic -isystem %(srcdir)/include -isystem %(bindir)/obj/include -isystem include%s %(old_cpp_options)
+-nostdinc -isystem %(my_dir)/arch/x86_64 -isystem %(my_dir)/arch/generic -isystem %(my_dir)/include -isystem %(prefix)/obj/include -isystem include%s %(old_cpp_options)
 
 *cc1:
-%(cc1_cpu) -isystem %(srcdir)/arch/x86_64 -isystem %(srcdir)/arch/generic -isystem %(srcdir)/include -isystem %(bindir)/obj/include -nostdinc -isystem include%s
+%(cc1_cpu) -isystem %(my_dir)/arch/x86_64 -isystem %(my_dir)/arch/generic -isystem %(my_dir)/include -isystem %(prefix)/obj/include -nostdinc -isystem include%s
+
+*link_libgcc:
+-L%(libdir) -L .%s
+
+*libgcc:
+libgcc.a%s %:if-exists(libgcc_eh.a%s)
+
+*startfile:
+%{static-pie: %(libdir)/rcrt1.o; !shared: %(libdir)/Scrt1.o} %(libdir)/crti.o crtbeginS.o%s
+
+*endfile:
+crtendS.o%s %(libdir)/crtn.o
+
+*link:
+%{static|static-pie:; :-dynamic-linker %(libdir)/libc.so} %{shared:-shared} %{static:-static} %{static-pie:-static -pie --no-dynamic-linker -z text} %{rdynamic:-export-dynamic}
+
+*esp_link:
+
+
+*esp_options:
+
+
+*esp_cpp_options:
+
 ```
 
 ```zsh

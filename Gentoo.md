@@ -121,3 +121,8 @@ euse -D hwasan
 
 euse -E clang default-compiler-rt default-lld llvm-libunwind
 ```
+
+```sh
+LLVM_COMMON=(-GNinja -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_C_COMPILER=clang -DLLVM_APPEND_VC_REV=OFF -DLLVM_ENABLE_BINDINGS=OFF -DLLVM_ENABLE_LLD=On -DLLVM_INCLUDE_EXAMPLES=OFF -DLLVM_ENABLE_PROJECTS='clang;clang-tools-extra;lldb;lld;compiler-rt' -DLLVM_ENABLE_RUNTIMES='libcxx;libcxxabi;libunwind')
+cmake -Sllvm -Bout/release -DCMAKE_BUILD_TYPE=Release ${LLVM_COMMON} -DLLVM_DEFAULT_TARGET_TRIPLE=x86_64-gentoo-linux-musl -DCLANG_DEFAULT_LINKER=lld -DCLANG_DEFAULT_CXX_STDLIB=libc++ -DCLANG_DEFAULT_RTLIB=compiler-rt -DCLANG_DEFAULT_UNWINDLIB=libunwind -DLIBCXX_HAS_MUSL_LIBC=On
+```
