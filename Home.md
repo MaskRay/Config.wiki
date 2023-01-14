@@ -325,6 +325,16 @@ cmake -H. -BRelease -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=~/llvm/bin/cla
 
 qemu-system-aarch64 -M virt -cpu cortex-a57 -nographic -smp 1 -m 2048 -kernel vmlinuz-vanilla -initrd initramfs-vanilla -append "console=ttyAMA0 ip=dhcp alpine_repo=http://dl-cdn.alpinelinux.org/alpine/edge/main/"
 
+## Nim
+
+Install choosenim:
+```sh
+curl -sSf -O https://nim-lang.org/choosenim/init.sh
+```
+```sh
+git clone https://github.com/nim-lang/Nim.git; cd Nim
+```
+
 ## ruby
 
 ```zsh
