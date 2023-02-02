@@ -244,11 +244,11 @@ LDFLAGS += -specs ~/Dev/Bin/musl-gcc.specs
 (cd test; ln -s ~/Dev/Bin/radare2-testbins bins)
 
 ## ASAN
-CFLAGS='-fsanitize=address,undefined -gsplit-dwarf' LDFLAGS='-fuse-ld=lld' meson . out/asan --buildtype=debug --prefix ~/.opt/radare2/asan -Db_lundef=false
+CFLAGS='-fsanitize=address,undefined -gsplit-dwarf' LDFLAGS='-fuse-ld=lld' meson . out/asan --buildtype=debug --prefix ~/.local/opt/radare2/asan -Db_lundef=false
 ## Debug
-CFLAGS=-gsplit-dwarf meson . out/debug --buildtype=debug --prefix ~/.opt/radare2/debug
+CFLAGS=-gsplit-dwarf meson . out/debug --buildtype=debug --prefix ~/.local/opt/radare2/debug
 ## Release
-meson . out/release --buildtype=release --prefix ~/.opt/radare2/release
+meson . out/release --buildtype=release --prefix ~/.local/opt/radare2/release
 ```
 
 ```zsh
@@ -325,6 +325,23 @@ cmake -H. -BRelease -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=~/llvm/bin/cla
 
 qemu-system-aarch64 -M virt -cpu cortex-a57 -nographic -smp 1 -m 2048 -kernel vmlinuz-vanilla -initrd initramfs-vanilla -append "console=ttyAMA0 ip=dhcp alpine_repo=http://dl-cdn.alpinelinux.org/alpine/edge/main/"
 
+## xmonad
+
+```zsh
+sudo apt-get install -y xmonad xmonad-contrib xmobar trayer
+
+# change ~/.config/xmonad/xmonad.hs
+xmonad --recompile
+```
+
+## Haskell
+
+Install Stack:
+```sh
+curl -sSL https://get.haskellstack.org/ -o install.sh
+sh install.sh -d ~/.local/bin/
+```
+
 ## Nim
 
 Install choosenim:
@@ -344,11 +361,4 @@ mkdir Debug; cd Debug
 ../configure --prefix=/tmp/opt CFLAGS='-gsplit-dwarf=single' CC=~/Stable/bin/clang
 bear make -j install-doc
 cd ..; ln -s Debug/compile_commands.json
-```
-
-## xmonad
-
-```zsh
-sudo apt install libx11-dev libxss-dev
-stack install xmonad xmonad-contrib xmobar
 ```
