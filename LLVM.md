@@ -157,6 +157,11 @@ cmake -Hllvm -B/tmp/out/msan ${LLVM_COMMON} -DCMAKE_BUILD_TYPE=Release -DLLVM_EN
 The following instructions uses `LLVM_ENABLE_PROJECTS` with `-DCMAKE_CROSSCOMPILING=on -DLLVM_DEFAULT_TARGET_TRIPLE=... -DLLVM_TARGET_ARCH=...` to cross compile for the specified target.
 Clang is built, so the process is very slow.
 
+`-m32` cross toolchain
+```sh
+configure-llvm custom-x86 -DCMAKE_{C,CXX}_FLAGS=-m32 -DCMAKE_{EXE,SHARED}_LINKER_FLAGS=-m32 -DLLVM_ENABLE_PROJECTS='clang;lld'
+```
+
 arm-linux-gnueabihf cross toolchain
 ```zsh
 cmake -GNinja -Hllvm -B/tmp/out/arm -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/arm-linux-gnueabihf-g++-9 -DCMAKE_C_COMPILER=/usr/bin/arm-linux-gnueabihf-gcc-9 -DCMAKE_CROSSCOMPILING=on -DCMAKE_INSTALL_PREFIX=/tmp/opt/arm -DLLVM_TARGETS_TO_BUILD=ARM -DLLVM_DEFAULT_TARGET_TRIPLE=arm-linux-gnueabihf -DLLVM_TARGET_ARCH=ARM -DLLVM_TABLEGEN=/tmp/Rel/bin/llvm-tblgen -DCLANG_TABLEGEN=/tmp/Rel/bin/clang-tblgen -DLLVM_ENABLE_PROJECTS='clang;libcxx;libcxxabi;compiler-rt'
@@ -241,7 +246,7 @@ llvm/utils/gn/gn.py format llvm/utils/gn/secondary/llvm/tools/*/BUILD.gn
 It's a good idea to test both the default and `CMAKE_DEFAULT_*` set to llvm-project components.
 
 ```sh
-ninja -C /tmp/RelA check-clang-driver
+ninja -C /tmp/Rel check-clang-driver
 
 # Default --rtlib=compiler-rt --unwindlib=libunwind --stdlib=libc++
 configure-llvm custom -DCLANG_DEFAULT_RTLIB=compiler-rt -DCLANG_DEFAULT_UNWINDLIB=libunwind -DCLANG_DEFAULT_CXX_STDLIB=libc++ -DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=on
