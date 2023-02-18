@@ -238,46 +238,46 @@ LDFLAGS += -specs ~/Dev/Bin/musl-gcc.specs
 # config.mak.def minus glibc
 ```
 
-## radare2
+## rizin
 
 ```zsh
-(cd test; ln -s ~/Dev/Bin/radare2-testbins bins)
+(cd test; ln -s ~/Dev/Bin/rizin-testbins bins)
 
 ## ASAN
-CFLAGS='-fsanitize=address,undefined -gsplit-dwarf' LDFLAGS='-fuse-ld=lld' meson . out/asan --buildtype=debug --prefix ~/.local/opt/radare2/asan -Db_lundef=false
+CFLAGS='-fsanitize=address,undefined -gsplit-dwarf' meson . out/asan --buildtype=debug --prefix ~/.local/opt/rizin/asan -Db_lundef=false
 ## Debug
-CFLAGS=-gsplit-dwarf meson . out/debug --buildtype=debug --prefix ~/.local/opt/radare2/debug
+CFLAGS=-gsplit-dwarf meson . out/debug --buildtype=debug --prefix ~/.local/opt/rizin/debug
 ## Release
-meson . out/release --buildtype=release --prefix ~/.local/opt/radare2/release
+meson . out/release --buildtype=release --prefix ~/.local/opt/rizin/release
 ```
 
 ```zsh
-mkdir -p ~/.local/share/radare2
-cd ~/.local/share/radare2
-ln -s ~/Dev/radare2/libr/cons/d cons
-ln -s ~/Dev/radare2/Release/libr/anal/d anal
-ln -s ~/Dev/radare2/Release/libr/asm/d asm
-ln -s ~/Dev/radare2/Release/libr/bin/d bin
-ln -s ~/Dev/radare2/Release/libr/flag/d flag
-ln -s ~/Dev/radare2/Release/libr/syscall/d syscall
+mkdir -p ~/.local/share/rizin
+cd ~/.local/share/rizin
+ln -s ~/Dev/rizin/libr/cons/d cons
+ln -s ~/Dev/rizin/Release/libr/anal/d anal
+ln -s ~/Dev/rizin/Release/libr/asm/d asm
+ln -s ~/Dev/rizin/Release/libr/bin/d bin
+ln -s ~/Dev/rizin/Release/libr/flag/d flag
+ln -s ~/Dev/rizin/Release/libr/syscall/d syscall
 ```
 
-radare2-regressions:
+rizin-regressions:
 
 ```zsh
-export PKG_CONFIG_PATH=~/.config/radare2/Release/lib/x86_64-linux-gnu/pkgconfig
+export PKG_CONFIG_PATH=~/.config/rizin/Release/lib/x86_64-linux-gnu/pkgconfig
 ```
 
-radare2-extras:
+rizin-extras:
 
 ```zsh
-cd ~/Dev && git clone https://github.com/radareorg/radare2-extras
+cd ~/Dev && git clone https://github.com/radareorg/rizin-extras
 # R2_CFLAGS for r_asm.h
 # R2PM_PREFIX for correct -Wl,-R
-PKG_CONFIG_PATH=~/Dev/Bin/keystone/Release R2_CFLAGS=-I$HOME/.config/radare2/Release/include/libr R2PM_PREFIX=~/Dev/Bin/keystone/Release/llvm make -C keystone
+PKG_CONFIG_PATH=~/Dev/Bin/keystone/Release R2_CFLAGS=-I$HOME/.config/rizin/Release/include/libr R2PM_PREFIX=~/Dev/Bin/keystone/Release/llvm make -C keystone
 
-mkdir -p ~/.local/share/radare2/plugins && cd ~/.local/share/radare2/plugins
-for i in ~/Dev/radare2-extras/keystone/*.so; do ln -s $i; done
+mkdir -p ~/.local/share/rizin/plugins && cd ~/.local/share/rizin/plugins
+for i in ~/Dev/rizin-extras/keystone/*.so; do ln -s $i; done
 ```
 
 keystone:
