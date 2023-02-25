@@ -1,5 +1,12 @@
 # Arch Linux
 
+## Install
+
+```sh
+pacman -S iwd  # wireless
+pacman -S xorg-server xorg-font-utils xorg-fonts-type1
+```
+
 ```zsh
 systemctl enable systemd-networkd systemd-resolved
 systemctl start systemd-networkd systemd-resolved

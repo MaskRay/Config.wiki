@@ -269,6 +269,21 @@ cmake -GNinja -H. -BGLLVM -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=gclang -
 for i in llvm clang clang-tools flang lld lldb bolt mlir; do LIT_OPTS='--filter=xxx --allow-empty-runs' ninja -C /tmp/Rel check-$i; done
 ```
 
+## Land a patch
+
+My `~/bin/llvm-push`:
+```sh
+#!/bin/sh
+branch=$(git branch --show-current)
+if [[ $branch == wip* ]]; then
+  echo wip, dont push
+  exit
+fi
+
+git pull --rebase origin main && git commit --amend --date=now --no-edit && git push origin HEAD:main && git fetch origin main:main && git switch main || exit 1
+[[ $branch != main ]] && git branch -d $branch
+```
+
 ## How to reproduce build bots
 
 ### Chromium
