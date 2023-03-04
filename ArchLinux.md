@@ -2,6 +2,8 @@
 
 ## Install
 
+<https://wiki.archlinux.org/title/installation_guide>
+
 ```sh
 pacman -S iwd  # wireless
 pacman -S xorg-server xorg-font-utils xorg-fonts-type1
@@ -11,6 +13,20 @@ pacman -S xorg-server xorg-font-utils xorg-fonts-type1
 systemctl enable systemd-networkd systemd-resolved
 systemctl start systemd-networkd systemd-resolved
 ln -sf /run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
+```
+
+Boot loader: <https://wiki.archlinux.org/title/Systemd-boot>
+
+After reboot from the disk.
+
+```sh
+sudo systemctl --now enable iwd
+iwctl  # station wlan0 get-networks; station wlan0 connect xxx
+
+sudo systemctl enable bluetooth
+systemctl --user --now enable pipewire pipewire-pulse wireplumber
+
+yay -S system76-firmware system76-power
 ```
 
 ## Shared directory
