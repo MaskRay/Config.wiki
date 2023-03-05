@@ -29,6 +29,13 @@ systemctl --user --now enable pipewire pipewire-pulse wireplumber
 yay -S system76-firmware system76-power
 ```
 
+```sh
+pacman -S wayland sway waybar
+pacman -S imv grim mako slurp wl-clipboard wofi light
+```
+
+Change `/etc/locale.conf` to use `en_US.UTF-8`.
+
 ## Shared directory
 
 <https://wiki.qemu.org/Documentation/9psetup>
