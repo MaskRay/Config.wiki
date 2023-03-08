@@ -198,6 +198,14 @@ sparc64-unknown-linux-gnu cross toolchain
 cmake -GNinja -Sllvm -B/tmp/out/sparc64 -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/sparc64-linux-gnu-g++ -DCMAKE_C_COMPILER=/usr/bin/sparc64-linux-gnu-gcc -DCMAKE_CROSSCOMPILING=on -DCMAKE_INSTALL_PREFIX=/tmp/opt/sparc64 -DLLVM_TARGETS_TO_BUILD=Sparc -DLLVM_DEFAULT_TARGET_TRIPLE=sparc64-unknown-linux-gnu -DLLVM_TARGET_ARCH=Sparc -DLLVM_NATIVE_TOOL_DIR=/tmp/Rel/bin -DLLVM_ENABLE_PROJECTS='clang;compiler-rt'
 ```
 
+## Default build
+
+Toot the CMake invocation at `<monorepo>/runtimes`. See <https://libcxx.llvm.org/BuildingLibcxx.html#the-default-build>
+
+```sh
+cmake -GNinja -Sruntimes -B/tmp/out/riscv64 -DCMAKE_BUILD_TYPE=Release -DCMAKE_CROSSCOMPILING=on -DCMAKE_CXX_COMPILER=/tmp/Rel/bin/clang++ -DCMAKE_C_COMPILER=/tmp/Rel/bin/clang -DCMAKE_{ASM,C,CXX}_COMPILER_TARGET=riscv64-unknown-linux-gnu -DCMAKE_INSTALL_PREFIX=/tmp/opt/riscv64 -DLLVM_ENABLE_RUNTIMES='libcxx;libcxxabi;libunwind;compiler-rt' -D{LLVM_BUILTIN_TARGETS,LLVM_RUNTIME_TARGETS}=riscv64-unknown-linux-gnu -DLLVM_DEFAULT_TARGET_TRIPLE=riscv64-unknown-linux-gnu
+```
+
 ### Standalone compiler-rt
 
 Build compiler-rt mips64el (standalone) with prebuilt llvm-config/clang/lld (`apt install qemu-user-static g++-mips64el-linux-gnuabi64`):
