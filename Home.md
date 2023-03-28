@@ -101,6 +101,8 @@ sudo ln -s ~/Stable/bin/{clang,clang++,lld} .
 sudo ln -s lld ld
 ```
 
+See also [Slim LLVM toolchains for building the Linux kernel](https://mirrors.edge.kernel.org/pub/tools/llvm/).
+
 ## binutils-gdb
 
 https://sourceware.org/git/?p=binutils-gdb.git;a=summary
