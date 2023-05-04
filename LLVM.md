@@ -206,6 +206,13 @@ Toot the CMake invocation at `<monorepo>/runtimes`. See <https://libcxx.llvm.org
 cmake -GNinja -Sruntimes -B/tmp/out/riscv64 -DCMAKE_BUILD_TYPE=Release -DCMAKE_CROSSCOMPILING=on -DCMAKE_CXX_COMPILER=/tmp/Rel/bin/clang++ -DCMAKE_C_COMPILER=/tmp/Rel/bin/clang -DCMAKE_{ASM,C,CXX}_COMPILER_TARGET=riscv64-unknown-linux-gnu -DCMAKE_INSTALL_PREFIX=/tmp/opt/riscv64 -DLLVM_ENABLE_RUNTIMES='libcxx;libcxxabi;libunwind;compiler-rt' -D{LLVM_BUILTIN_TARGETS,LLVM_RUNTIME_TARGETS}=riscv64-unknown-linux-gnu -DLLVM_DEFAULT_TARGET_TRIPLE=riscv64-unknown-linux-gnu
 ```
 
+```sh
+ln -sf /tmp/out/riscv64/lib /tmp/Debug/lib/riscv64-unknown-linux-gnu
+install -D /tmp/out/riscv64/compiler-rt/lib/linux/libclang_rt.builtins-riscv64.a /tmp/Debug/lib/clang/17/lib/riscv64-unknown-linux-gnu/libclang_rt.builtins.a
+
+/tmp/Debug/bin/clang --target=riscv64-unknown-linux-gnu -g -I ~/llvm/libunwind/include a.c -no-pie --unwindlib=libunwind --rtlib=compiler-rt -ldl -Wl,-E,-rpath,/tmp/out/riscv64/lib -o a
+```
+
 ### Standalone compiler-rt
 
 Build compiler-rt mips64el (standalone) with prebuilt llvm-config/clang/lld (`apt install qemu-user-static g++-mips64el-linux-gnuabi64`):
