@@ -103,6 +103,21 @@ sudo ln -s lld ld
 
 See also [Slim LLVM toolchains for building the Linux kernel](https://mirrors.edge.kernel.org/pub/tools/llvm/).
 
+## llvm-project
+
+```zsh
+git clone git@github.com:llvm/llvm-project.git ~/llvm
+cd ~/llvm
+touch .ccls-root
+mkdir /tmp/ccls-cache
+ln -s /tmp/ccls-cache .ccls-cache
+echo /out >> .git/info/exclude
+echo /.ccls-cache >> .git/info/exclude
+
+~/bin/configure-llvm preset  # See LLVM.md
+ln -s /tmp/Debug/compile_commands.json .
+```
+
 ## binutils-gdb
 
 https://sourceware.org/git/?p=binutils-gdb.git;a=summary
