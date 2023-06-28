@@ -340,6 +340,7 @@ Chromium testing uses Ubuntu 16.04
 apt install software-properties-common
 add-apt-repository ppa:deadsnakes/ppa
 apt install python3.7  # lit needs Python>=3.6
+apt install libpfm4-dev  # some llvm-exegesis features
 ```
 
 ### Android
@@ -348,13 +349,14 @@ apt install python3.7  # lit needs Python>=3.6
 Prerequisite: `apt install adb jq` (adb for Android).
 
 ```sh
-# Ensure `adb devices` lists a device.
-mkdie -p scratch_dir && cd scratch_dir
 # Clone llvm-zorg.
+# Ensure `adb devices` lists a device.
+
+mkdie -p scratch_dir && cd scratch_dir
 
 # Comment out `rm_dirs compiler_rt_build_android_$_arch llvm_build_android_$_arch` in llvm-zorg/zorg/buildbot/builders/sanitizers/buildbot_android_functions.sh
 # Comment out `clobber` to not delete the previous build directories.
-BUILDBOT_MONO_REPO_PATH=~/llvm llvm-zorg/zorg/buildbot/builders/sanitizers/buildbot_android.sh
+BUILDBOT_MONO_REPO_PATH=~/llvm ../llvm-zorg/zorg/buildbot/builders/sanitizers/buildbot_android.sh
 ```
 
 * `android_ndk`: downloaded Android NDK. The toolchain is at `android_ndk/toolchains/llvm/prebuilt/linux-x86_64/`
