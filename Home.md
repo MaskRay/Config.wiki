@@ -30,7 +30,8 @@ make -j
 ```
 
 ```zsh
-git clone --depth=1 https://github.com/hlissner/doom-emacs ~/.emacs.d
+git clone --depth 1 https://github.com/doomemacs/doomemacs ~/.config/emacs
+~/.config/emacs/bin/doom install
 ```
 
 ## Neovim
