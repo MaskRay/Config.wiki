@@ -19,6 +19,13 @@ git config feature.manyFiles true
 pip3 install --user recommonmark sphinx sphinx-automodapi
 ```
 
+Recommended minimal configuration
+```sh
+curl -s https://raw.githubusercontent.com/chromium/chromium/main/tools/clang/scripts/update.py | python3 - --output-dir=~/Stable
+cmake -GNinja -Sllvm -Bout/release -DCMAKE_CXX_COMPILER=$HOME/Stable/bin/clang++ -DCMAKE_C_COMPILER=$HOME/Stable/bin/clang  -DLLVM_ENABLE_PROJECTS='clang;lld;compiler-rt' -DCMAKE_BUILD_TYPE=Release -DLLVM_TARGETS_TO_BUILD=host -DCLANG_ENABLE_ARCMT=off -DCLANG_ENABLE_STATIC_ANALYZER=off
+ninja -C out/release clang asan hwasan lsan msan tsan ubsan compiler-rt-headers
+```
+
 My `configure-llvm`:
 ```zsh
 #!/bin/zsh
@@ -328,6 +335,12 @@ See `out/msan` above.
 Test everything which uses `compiler-rt/lib/sanitizer_common/`:
 ```sh
 check-{asan,cfi,dfsan,fuzzer,gwp_asan,hwasan,lsan,memprof,msan,lsan,sanitizer,tsan,ubsan,ubsan-minimal,xray}
+```
+
+Build the internal symbolizer:
+```sh
+cd /tmp/Rel
+CLANG=/tmp/Rel/bin/clang ~/llvm/compiler-rt/lib/sanitizer_common/symbolizer/scripts/build_symbolizer.sh /tmp/Rel/lib/clang/18/lib/x86_64-unknown-linux-gnu/
 ```
 
 ## Other systems
