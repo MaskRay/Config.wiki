@@ -8,3 +8,10 @@ To build packages using GNU tools (e.g. neovim)
 ```sh
 pkg install autotools gettext pkgconf
 ```
+
+```sh
+freebsd-update fetch
+freebsd-update install
+
+pkg upgrade
+```
