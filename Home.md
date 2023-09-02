@@ -13,6 +13,10 @@ cd Config
 
 `apt install libgccjit-12-dev`
 
+`apt install libwebkit2gtk-4.1-dev`
+
+`apt install libtree-sitter-dev`
+
 ```zsh
 mkdir -p ~/Dev/Emacs
 cd ~/Dev/Emacs
@@ -22,9 +26,10 @@ cd emacs
 
 # Delete files like lisp/*.elc
 # mkdir -p out/release; cd out/release
-# apt install libwebkit2gtk-4.0-dev
+# apt install libgnutls28-dev
+# apt install libjansson-dev libtree-sitter-dev
 mkdir -p out/native; cd out/native
-../../configure --with-native-compilation --with-xwidgets CFLAGS='-O3 -march=native' LDFLAGS=-fuse-ld=lld
+../../configure --with-native-compilation --with-json --with-tree-sitter --with-xwidgets CFLAGS='-O3 -march=native' LDFLAGS=-fuse-ld=lld
 
 make -j
 ```
