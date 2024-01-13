@@ -17,6 +17,8 @@ git config feature.manyFiles true
 ```sh
 # lldb docs use sphinx-automodapi
 pip3 install --user recommonmark sphinx sphinx-automodapi
+# Pretty printing std::string
+sudo apt-get install libstdc++6-dbgsym
 ```
 
 Recommended minimal configuration
