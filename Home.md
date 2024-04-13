@@ -9,11 +9,11 @@ cd Config
 
 `sudo apt install libjansson-dev` => `--with-json` (default) => native `json-parse-string`
 
-`apt install libgif-dev libgtk-3-dev libgnutls28-dev libjpeg-dev libxpm-dev texinfo`
+`apt install libgif-dev libgtk-3-dev libgnutls28-dev libjpeg-dev libxaw3dxft8-dev libxpm-dev texinfo`
 
-`apt install libgccjit-12-dev`
+`apt install libgccjit-13-dev`
 
-`apt install libwebkit2gtk-4.1-dev`
+`apt install libwebkit2gtk-6.0-dev`
 
 `apt install libtree-sitter-dev`
 
