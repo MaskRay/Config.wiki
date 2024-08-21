@@ -9,13 +9,9 @@ cd Config
 
 `sudo apt install libjansson-dev` => `--with-json` (default) => native `json-parse-string`
 
-`apt install libgif-dev libgtk-3-dev libgnutls28-dev libjpeg-dev libxaw3dxft8-dev libxpm-dev texinfo`
+`sudo apt install libgif-dev libgtk-3-dev libgnutls28-dev libjpeg-dev libncurses-dev libxaw3dxft8-dev libxpm-dev texinfo`
 
-`apt install libgccjit-13-dev`
-
-`apt install libwebkit2gtk-6.0-dev`
-
-`apt install libtree-sitter-dev`
+`sudo apt install libgccjit-14-dev libtree-sitter-dev`
 
 ```zsh
 mkdir -p ~/Dev/Emacs
@@ -126,7 +122,10 @@ ln -s /tmp/Debug/compile_commands.json .
 
 ## binutils-gdb
 
-https://sourceware.org/git/?p=binutils-gdb.git;a=summary
+```sh
+cd ~/Dev
+git clone ssh://sourceware.org/git/binutils-gdb.git
+```
 
 `apt install bison dejagnu flex texinfo`
 
@@ -149,6 +148,11 @@ mkdir -p out/riscv; cd out/riscv
 ```
 
 ## GCC
+
+```sh
+cd ~/Dev
+git clone git+ssh://maskray@gcc.gnu.org/git/gcc.git
+```
 
 ```sh
 mkdir Debug; cd Debug
