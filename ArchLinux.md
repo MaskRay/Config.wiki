@@ -1,5 +1,16 @@
 # Arch Linux
 
+## Server bootstrap
+
+```sh
+sudo pacman -S base-devel cgdb cmake emacs-nativecomp expect git lua ninja rsync tmux zsh
+(cd /usr/local/bin && sudo ln -s /usr/bin/nvim v && sudo ln -s ~/Stable/bin/lld ld)
+
+git clone git@github.com:llvm/llvm-project.git ~/llvm
+curl -s https://raw.githubusercontent.com/chromium/chromium/main/tools/clang/scripts/update.py | python - --output-dir=~/Stable
+pip install --user recommonmark sphinx sphinx-automodapi
+```
+
 ## Install
 
 <https://wiki.archlinux.org/title/installation_guide>
