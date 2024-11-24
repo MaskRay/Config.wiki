@@ -110,6 +110,12 @@ See also [Slim LLVM toolchains for building the Linux kernel](https://mirrors.ed
 ```zsh
 git clone git@github.com:llvm/llvm-project.git ~/llvm
 cd ~/llvm
+cat > ~/llvm/.git/hooks/pre-commit <<'e'
+#!/bin/zsh
+git diff -U0 'HEAD^' | ~/llvm/clang/tools/clang-format/clang-format-diff.py -p1 -i
+e
+chmod +x ~/llvm/.git/hooks/pre-commit
+
 touch .ccls-root
 mkdir /tmp/ccls-cache
 ln -s /tmp/ccls-cache .ccls-cache
