@@ -5,50 +5,32 @@ cd Config
 ./deploy.bash
 ```
 
-## Emacs
+## CLI tools
 
-`sudo apt install libjansson-dev` => `--with-json` (default) => native `json-parse-string`
+Install rustup
 
-`sudo apt install libgif-dev libgtk-3-dev libgnutls28-dev libjpeg-dev libncurses-dev libxaw3dxft8-dev libxpm-dev texinfo`
+```sh
+rustup toolchain install stable
 
-`sudo apt install libgccjit-14-dev libtree-sitter-dev`
-
-```zsh
-mkdir -p ~/Dev/Emacs
-cd ~/Dev/Emacs
-git clone https://github.com/emacs-mirror/emacs
-cd emacs
-./autogen.sh
-
-# Delete files like lisp/*.elc
-# mkdir -p out/release; cd out/release
-# apt install libgnutls28-dev
-# apt install libjansson-dev libtree-sitter-dev
-mkdir -p out/native; cd out/native
-../../configure --with-native-compilation --with-json --with-tree-sitter --with-xwidgets CFLAGS='-O3 -march=native' LDFLAGS=-fuse-ld=lld
-
-make -j
-```
-
-```zsh
-git clone --depth 1 https://github.com/doomemacs/doomemacs ~/.config/emacs
-~/.config/emacs/bin/doom install
+cargo install eza fd-find hyperfine prr ripgrep tokei
 ```
 
 ## Neovim
 
-`apt install libtool-bin pkg-config`
+```sh
+md ~/Dev
+git clone https://github.com/neovim/neovim
+cd neovim
+make install CMAKE_EXTRA_FLAGS=-DCMAKE_INSTALL_PREFIX=$HOME/.local/stow/neovim CMAKE_BUILD_TYPE=Release
+xst neovim
+# make distclean
 
-```zsh
-git clone --depth=1 https://github.com/neovim/neovim ~/projects/neovim
-cd ~/projects/neovim
-make CMAKE_EXTRA_FLAGS=-DCMAKE_INSTALL_PREFIX=$HOME/.local
-make install
+sudo ln -s ~/.local/stow/neovim/bin/nvim /usr/local/bin/v
 ```
 
 ## ccls
 
-If you compile with local clang+llvm, `ninja clangFormat clangIndex clangTooling` should be sufficient.
+If you compile with local clang+llvm, `ninja clang clangFormat clangIndex clangTooling` should be sufficient.
 
 ```zsh
 # link against local clang to leverage latest features
@@ -127,6 +109,8 @@ ln -s /tmp/Debug/compile_commands.json .
 ```
 
 ## binutils-gdb
+
+See <https://maskray.me/blog/2021-01-24-gnu-toolchain>
 
 ```sh
 cd ~/Dev
@@ -394,4 +378,34 @@ mkdir Debug; cd Debug
 ../configure --prefix=/tmp/opt CFLAGS='-gsplit-dwarf=single' CC=~/Stable/bin/clang
 bear make -j install-doc
 cd ..; ln -s Debug/compile_commands.json
+```
+
+## Emacs
+
+`sudo apt install libjansson-dev` => `--with-json` (default) => native `json-parse-string`
+
+`sudo apt install libgif-dev libgtk-3-dev libgnutls28-dev libjpeg-dev libncurses-dev libxaw3dxft8-dev libxpm-dev texinfo`
+
+`sudo apt install libgccjit-14-dev libtree-sitter-dev`
+
+```zsh
+mkdir -p ~/Dev/Emacs
+cd ~/Dev/Emacs
+git clone https://github.com/emacs-mirror/emacs
+cd emacs
+./autogen.sh
+
+# Delete files like lisp/*.elc
+# mkdir -p out/release; cd out/release
+# apt install libgnutls28-dev
+# apt install libjansson-dev libtree-sitter-dev
+mkdir -p out/native; cd out/native
+../../configure --with-native-compilation --with-json --with-tree-sitter --with-xwidgets CFLAGS='-O3 -march=native' LDFLAGS=-fuse-ld=lld
+
+make -j
+```
+
+```zsh
+git clone --depth 1 https://github.com/doomemacs/doomemacs ~/.config/emacs
+~/.config/emacs/bin/doom install
 ```
