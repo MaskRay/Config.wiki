@@ -22,6 +22,37 @@ LLVM
 /opt/homebrew/bin/cmake -GNinja -Sllvm -Bout/debug -DCMAKE_BUILD_TYPE=Debug -DCLANG_ENABLE_ARCMT=off -DCLANG_ENABLE_STATIC_ANALYZER=off -DCLANG_PLUGIN_SUPPORT=off -DLLVM_ENABLE_PROJECTS='clang;lld;compiler-rt' -DCOMPILER_RT_ENABLE_IOS=off -DLLVM_TARGETS_TO_BUILD='X86;AArch64' -DLLVM_ENABLE_UNWIND_TABLES=OFF -DLLVM_APPEND_VC_REV=OFF -DLLVM_OPTIMIZED_TABLEGEN=On
 ```
 
+## Homebrew
+
+```
+bat
+ccls
+clang-format
+cmake
+eza
+fd
+fish
+fzf
+gh
+ipython
+koekeishiya/formulae/skhd
+koekeishiya/formulae/yabai
+lua
+neovide
+ninja
+ripgrep
+rust
+tmux
+zellij
+```
+
 ## Terminal
 
 Keyboard - Use Option as Meta
+
+## iTerm2
+
+Profiles-Keys:
+
+* Left Option key: Esc+
+* Right Option key: Esc+
