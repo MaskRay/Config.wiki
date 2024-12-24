@@ -408,3 +408,11 @@ sudo chroot buster.i386
 ```
 git rebase -i --exec 'arc diff HEAD^' origin/main
 ```
+
+## LSP
+
+```
+% cat ~/bin/tblgen-lsp-server
+#!/bin/zsh
+~/llvm/out/release/bin/tblgen-lsp-server --tablegen-compilation-database=/tmp/Rel/tablegen_compile_commands.yml "$@"
+```

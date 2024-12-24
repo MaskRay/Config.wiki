@@ -1,3 +1,12 @@
+## System Settings
+
+System Settings -> Customize modifier key -> Caps
+
+defaults write -g InitialKeyRepeat -int 10
+defaults write -g KeyRepeat -int 1
+
+---
+
 echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> /Users/maskray/.zprofile
 eval "$(/opt/homebrew/bin/brew shellenv)"
 

@@ -261,9 +261,9 @@ LDFLAGS += -specs ~/Dev/Bin/musl-gcc.specs
 (cd test; ln -s ~/Dev/Bin/rizin-testbins bins)
 
 ## ASAN
-CFLAGS='-fsanitize=address,undefined -gsplit-dwarf' meson . out/asan --buildtype=debug --prefix ~/.local/opt/rizin/asan -Db_lundef=false
+CFLAGS='-fsanitize=address,undefined -gsplit-dwarf' LDFLAGS=-Wl,--gdb-index meson . out/asan --buildtype=debug --prefix ~/.local/opt/rizin/asan -Db_lundef=false
 ## Debug
-CFLAGS=-gsplit-dwarf meson setup out/debug --buildtype=debug --prefix ~/.local/opt/rizin/debug
+CFLAGS=-gsplit-dwarf LDFLAGS=-Wl,--gdb-index meson setup out/debug --buildtype=debug --prefix ~/.local/opt/rizin/debug
 ## Release
 meson setup out/release --buildtype=release --prefix ~/.local/opt/rizin/release
 ```
