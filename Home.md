@@ -78,7 +78,7 @@ bear make -j bzImage modules
 ## Pre-built clang
 
 ```zsh
-curl -s https://raw.githubusercontent.com/chromium/chromium/main/tools/clang/scripts/update.py | python - --output-dir=~/Stable
+curl -s https://raw.githubusercontent.com/chromium/chromium/main/tools/clang/scripts/update.py | python - --output-dir=$HOME/Stable
 
 cd /usr/local/bin
 sudo ln -s ~/Stable/bin/{clang,clang++,lld} .
