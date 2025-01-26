@@ -120,12 +120,12 @@ git clone ssh://sourceware.org/git/binutils-gdb.git
 
 binutils + ld + gas + gdb + gold
 ```
-mkdir Debug; cd Debug
-../configure --enable-binutils --enable-gas --enable-gdb --enable-gold --disable-gprof --enable-ld --enable-plugins --without-guile --prefix=~/.local/stow/gdb CFLAGS='-O0 -g' CXXFLAGS='-O0 -g'
+md out/debug
+../../configure --enable-gold --disable-gprof --enable-ld --enable-plugins --without-guile --prefix=~/.local/stow/gdb CFLAGS='-O0 -g' CXXFLAGS='-O0 -g'
 bear make -j
 
-mkdir DebugAll; cd DebugAll
-../configure --enable-targets=all CFLAGS='-g3 -O0' --disable-gdb
+mkdir out/debug-all; cd out/debug-all
+../../configure --enable-targets=all CFLAGS='-g3 -O0' --disable-gdb
 
 # i686
 mkdir -p out/i686; cd out/i686
@@ -144,8 +144,8 @@ git clone git+ssh://maskray@gcc.gnu.org/git/gcc.git
 ```
 
 ```sh
-mkdir Debug; cd Debug
-../configure --enable-languages=c CFLAGS='-O0 -g' --disable-multilib --disable-libsanitizer
+md out/debug
+../../configure CFLAGS='-O0 -g' --disable-multilib --disable-libsanitizer --disable-bootstrap --enable-languages=c,c++
 ```
 
 ```sh

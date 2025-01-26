@@ -170,6 +170,14 @@ cmake -Hllvm -B/tmp/out/msan ${LLVM_COMMON} -DCMAKE_BUILD_TYPE=Release -DLLVM_EN
 
 ## Cross compilation
 
+TODO:
+
+try
+```
+-DLLVM_RUNTIME_TARGETS='default;riscv64-unknown-linux-gnu
+-DRUNTIMES_riscv64-unknown-linux-gnu_LLVM_ENABLE_RUNTIMES='compiler-rt'
+```
+
 ### `LLVM_ENABLE_PROJECTS`
 
 The following instructions uses `LLVM_ENABLE_PROJECTS` with `-DCMAKE_CROSSCOMPILING=on -DLLVM_DEFAULT_TARGET_TRIPLE=... -DLLVM_TARGET_ARCH=...` to cross compile for the specified target.
