@@ -348,6 +348,14 @@ git pull --rebase origin main && git commit --amend --date=now --no-edit && git 
 [[ $branch != main ]] && git branch -d $branch
 ```
 
+My `~/bin/spr-push`:
+```sh
+#!/bin/zsh
+branch=$(git branch --show-current)
+git pull --rebase origin main && git commit --amend --date=now --no-edit && spr land && git fetch origin main:main && git switch main || exit 1
+[[ $branch != main ]] && git branch -D $branch
+```
+
 ## How to reproduce build bots
 
 ### Chromium
