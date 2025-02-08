@@ -157,6 +157,14 @@ mkdir out/riscv64; cd out/riscv64
 # /tmp/opt/gcc-riscv64/bin/riscv64-linux-gnu-g++ -B /usr/riscv64-linux-gnu/bin a.cc
 ```
 
+## rr
+
+git clone https://github.com/rr-debugger/rr
+
+```sh
+cmake -GNinja -S. -Bout/release -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$HOME/.local/stow/rr -Ddisable32bit=on -DBUILD_TESTS=off
+```
+
 ## Julia
 
 https://github.com/JuliaLang/julia
