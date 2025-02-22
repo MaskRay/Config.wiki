@@ -65,3 +65,10 @@ Profiles-Keys:
 
 * Left Option key: Esc+
 * Right Option key: Esc+
+
+## kanata
+
+```
+sudo '/Library/Application Support/org.pqrs/Karabiner-DriverKit-VirtualHIDDevice/Applications/Karabiner-VirtualHIDDevice-Daemon.app/Contents/MacOS/Karabiner-VirtualHIDDevice-Daemon'
+sudo ~/Dev/kanata/target/release/kanata --cfg ~/.config/kanata/config.kbd
+```
