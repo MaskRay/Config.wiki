@@ -1,14 +1,20 @@
 ## System Settings
 
-System Settings -> Customize modifier key -> Caps
+* Customize modifier key -> Caps
+* Desktop & Dosk -> Default web browser: Google Chrome
+* Keyboard -> Key repeat rate: Fast
 
+```
 defaults write -g InitialKeyRepeat -int 10
 defaults write -g KeyRepeat -int 1
+```
 
 ---
 
+```
 echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> /Users/maskray/.zprofile
 eval "$(/opt/homebrew/bin/brew shellenv)"
+```
 
 ```zsh
 brew install cmake neovim ninja
@@ -44,6 +50,7 @@ fish
 fzf
 gh
 ipython
+kanata
 koekeishiya/formulae/skhd
 koekeishiya/formulae/yabai
 lua
@@ -59,6 +66,14 @@ zellij
 
 Keyboard - Use Option as Meta
 
+```sh
+cd ~/bin
+ln -s /opt/homebrew/bin/nvim v
+
+skhd --start-service
+yabai --start-service
+```
+
 ## iTerm2
 
 Profiles-Keys:
@@ -70,5 +85,5 @@ Profiles-Keys:
 
 ```
 sudo '/Library/Application Support/org.pqrs/Karabiner-DriverKit-VirtualHIDDevice/Applications/Karabiner-VirtualHIDDevice-Daemon.app/Contents/MacOS/Karabiner-VirtualHIDDevice-Daemon'
-sudo ~/Dev/kanata/target/release/kanata --cfg ~/.config/kanata/config.kbd
+sudo kanata --cfg ~/.config/kanata/config.kbd
 ```
