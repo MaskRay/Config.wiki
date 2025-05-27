@@ -18,6 +18,13 @@ To build the kernel with Clang, lld, and LLVM binary utilities, build the tools 
 ninja -C /tmp/Rel clang lld llvm-{ar,nm,objcopy,objdump,ranlib,readelf,strings,strip}
 
 PATH=/tmp/Rel/bin:$PATH make O=/tmp/linux/x86_64-llvm ARCH=x86_64 LLVM=1 -j60 defconfig all
+
+```
+
+Clone <https://github.com/ClangBuiltLinux/boot-utils>
+
+```sh
+~/Dev/ClangBuiltLinux/boot-utils/boot-qemu.py -a x86_64 -k /tmp/linux/x86_64-llvm
 ```
 
 ## Building perf
