@@ -15,3 +15,7 @@ freebsd-update install
 
 pkg upgrade
 ```
+
+## powerpc64
+
+qemu-system-ppc64 -smp 8 -m 4g -drive file=freebsd-disk.qcow2,format=qcow2,if=virtio -net nic,model=virtio -machine pseries,cap-cfpc=broken,cap-sbbc=broken,cap-ibs=broken -vga none -nographic -cdrom FreeBSD-13.1-RELEASE-powerpc-powerpc64-disc1.iso -boot d
