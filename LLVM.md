@@ -170,12 +170,9 @@ cmake -Hllvm -B/tmp/out/msan ${LLVM_COMMON} -DCMAKE_BUILD_TYPE=Release -DLLVM_EN
 
 ## Cross compilation
 
-TODO:
-
-try
-```
--DLLVM_RUNTIME_TARGETS='default;riscv64-unknown-linux-gnu
--DRUNTIMES_riscv64-unknown-linux-gnu_LLVM_ENABLE_RUNTIMES='compiler-rt'
+Create a sysroot
+```sh
+sudo debootstrap --arch=riscv64 --variant=minbase --include=build-essential,symlinks unstable ~/sysroot/riscv64
 ```
 
 ### `LLVM_ENABLE_PROJECTS`
@@ -230,6 +227,24 @@ PATH=/tmp/Rel/bin:$PATH cmake -GNinja -Sruntimes -B/tmp/out/mips64el -DCMAKE_BUI
 riscv64-unknown-linux-gnu cross toolchain
 ```zsh
 cmake -GNinja -Sllvm -B/tmp/out/rv64 -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/riscv64-linux-gnu-g++ -DCMAKE_C_COMPILER=/usr/bin/riscv64-linux-gnu-gcc -DCMAKE_CROSSCOMPILING=on -DCMAKE_INSTALL_PREFIX=/tmp/opt/rv64 -DLLVM_TARGETS_TO_BUILD=RISCV -DLLVM_DEFAULT_TARGET_TRIPLE=riscv64-unknown-linux-gnu -DLLVM_TARGET_ARCH=riscv64 -DLLVM_NATIVE_TOOL_DIR=/tmp/Rel/bin -DLLVM_ENABLE_PROJECTS='clang;compiler-rt'
+```
+
+```
+cmake -G Ninja \
+          -DLLVM_TARGETS_TO_BUILD="X86;RISCV" \
+          -DLLVM_ENABLE_PROJECTS='clang;lld' \
+          -DLLVM_ENABLE_RUNTIMES=compiler-rt \
+          -DLLVM_USE_RELATIVE_PATHS_IN_FILES=ON \
+          -DCMAKE_C_COMPILER=$HOME/Stable/bin/clang \
+          -DCMAKE_CXX_COMPILER=$HOME/Stable/bin/clang++ \
+          -DLLVM_ENABLE_LLD=ON \
+          -DCMAKE_BUILD_TYPE=Release \
+          -DLLVM_ENABLE_ASSERTIONS=ON \
+          -DLLVM_RUNTIME_TARGETS=riscv64-linux-gnu \
+          -DRUNTIMES_riscv64-linux-gnu_CMAKE_SYSTEM_NAME=Linux \
+          -DRUNTIMES_riscv64-linux-gnu_CMAKE_SYSROOT=$HOME/sysroot/riscv64 \
+          -S llvm \
+          -B /t/rv
 ```
 
 sparc64-unknown-linux-gnu cross toolchain

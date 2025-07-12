@@ -27,6 +27,13 @@ Clone <https://github.com/ClangBuiltLinux/boot-utils>
 ~/Dev/ClangBuiltLinux/boot-utils/boot-qemu.py -a x86_64 -k /tmp/linux/x86_64-llvm
 ```
 
+## Build tips
+
+```
+printf 'CONFIG_%s\n' INIT_STACK_ALL_{PATTERN=y,ZERO=n} >kernel/configs/init_stack_pattern.config
+PATH=/tmp/Rel/bin:$PATH make O=/tmp/linux/rv-llvm ARCH=riscv LLVM=1 -j"$(nproc)" ARCH=riscv LLVM=1 clean defconfig init_stack_pattern.config arch/riscv/kernel/vdso/
+```
+
 ## Building perf
 
 ```

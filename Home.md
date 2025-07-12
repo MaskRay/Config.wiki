@@ -15,6 +15,13 @@ rustup toolchain install stable
 cargo install eza fd-find hyperfine prr ripgrep tokei
 ```
 
+## Kanata
+
+```sh
+sudo gpasswd uinput -a ray
+systemctl --user enable --now kanata
+```
+
 ## Neovim
 
 ```sh
