@@ -143,6 +143,11 @@ mkdir -p out/riscv; cd out/riscv
 ../../configure --target riscv --enable-binutils --enable-gas --enable-gdb --enable-gold --disable-gprof --enable-ld --enable-plugins --without-guile CFLAGS='-O0 -g' CXXFLAGS='-O0 -g'
 ```
 
+Load system pretty printers
+```
+set auto-load scripts-directory $debugdir:$datadir/auto-load:/usr/share/gdb/auto-load
+```
+
 ## GCC
 
 ```sh
