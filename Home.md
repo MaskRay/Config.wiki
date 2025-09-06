@@ -35,6 +35,17 @@ xst neovim
 sudo ln -s ~/.local/stow/neovim/bin/nvim /usr/local/bin/v
 ```
 
+blink.cmp
+```sh
+cd ~/.local/share/nvim/lazy/blink.cmp
+cargo build --release
+```
+
+copilot.lua
+```
+:Copilot auth
+```
+
 ## ccls
 
 If you compile with local clang+llvm, `ninja clang clangFormat clangIndex clangTooling` should be sufficient.
