@@ -74,6 +74,8 @@ skhd --start-service
 yabai --start-service
 ```
 
+Trackpad -> Scroll & Zoom -> disable "Natural scrolling"
+
 ## iTerm2
 
 Profiles-Keys:
@@ -82,6 +84,10 @@ Profiles-Keys:
 * Right Option key: Esc+
 
 ## kanata
+
+"Login Itmes & Extensions" -> .Karabiner-VirtualHIDDevice-Manager -> enable "Driver Extension"
+
+Privacy & Security -> Input Monitoring -> add the terminal application
 
 ```
 sudo '/Library/Application Support/org.pqrs/Karabiner-DriverKit-VirtualHIDDevice/Applications/Karabiner-VirtualHIDDevice-Daemon.app/Contents/MacOS/Karabiner-VirtualHIDDevice-Daemon'
