@@ -145,17 +145,27 @@ rsync -a ${from}:llvm/.ccls-cache/@home@ray@llvm/ .ccls-cache/@home@ray@llvm/
 
 Use either of `-DLLVM_USE_SANITIZER={Memory,MemoryWithOrigins}`. For symbolization, use `-g1`.
 ```zsh
+# Build the toolchain against the host glibc. msan's struct stat interceptor
+# bakes in the layout from the compiler-rt build host, so a clang whose
+# compiler-rt targets a different libc gives a spurious st_mode
+# use-of-uninitialized-value in llvm::sys::fs.
 ninja -C ~/llvm/out/stable llvm-ar clang lld msan compiler-rt-headers
 
 LLVM_COMMON=(-GNinja -DCMAKE_CXX_COMPILER=$HOME/llvm/out/stable/bin/clang++ -DCMAKE_C_COMPILER=$HOME/llvm/out/stable/bin/clang -DCMAKE_CXX_ARCHIVE_CREATE="$HOME/llvm/out/stable/bin/llvm-ar qcS --thin <TARGET> <OBJECTS>" -DCMAKE_CXX_ARCHIVE_FINISH=: -DLLVM_APPEND_VC_REV=OFF -DLLVM_ENABLE_LLD=On -DLLVM_TARGETS_TO_BUILD=host -DLLVM_NATIVE_TOOL_DIR=/tmp/Rel/bin -DCLANG_ENABLE_ARCMT=off -DCLANG_ENABLE_STATIC_ANALYZER=off)
 
 libcxx_out=$HOME/llvm/out/msan-libcxx
-cmake -Sruntimes -B$libcxx_out $LLVM_COMMON -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_RUNTIMES='libcxx;libcxxabi' -DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=on -DLLVM_USE_SANITIZER=Memory
+# LIBCXXABI_USE_LLVM_UNWINDER now defaults to on. Do NOT build an instrumented
+# libunwind: the sanitizer runtime calls _Unwind_Backtrace for its own
+# diagnostics, so an instrumented unwinder makes __msan_warning recurse into
+# itself (startup stack overflow). Force the uninstrumented system unwinder.
+# PER_TARGET_RUNTIME_DIR is on by default for the llvm build but not the
+# standalone runtimes build; the hardcoded triple paths below need it.
+cmake -Sruntimes -B$libcxx_out $LLVM_COMMON -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_RUNTIMES='libcxx;libcxxabi' -DLIBCXXABI_USE_LLVM_UNWINDER=off -DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=on -DLLVM_USE_SANITIZER=Memory
 ninja -C $libcxx_out cxx cxxabi
 
 sanitizer_ldflags="-Wl,--rpath=$libcxx_out/lib/x86_64-unknown-linux-gnu -L$libcxx_out/lib/x86_64-unknown-linux-gnu -lc++abi"
 sanitizer_cflags="-nostdinc++ -isystem$libcxx_out/include/x86_64-unknown-linux-gnu/c++/v1 -isystem$libcxx_out/include/c++/v1"
-# See http://llvm.org/bugs/show_bug.cgi?id=19071, http://www.cmake.org/Bug/view.php?id=15264
+# See https://github.com/llvm/llvm-project/issues/19445 , http://www.cmake.org/Bug/view.php?id=15264
 sanitizer_cflags="$sanitizer_cflags $sanitizer_ldflags -fsanitize=memory -w"
 cmake -Hllvm -B/tmp/out/msan ${LLVM_COMMON} -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS='clang;lld' -DCMAKE_C_FLAGS=$sanitizer_cflags -DCMAKE_CXX_FLAGS=$sanitizer_cflags -DCMAKE_EXE_LINKER_FLAGS=$sanitizer_ldflags -DCMAKE_SHARED_LINKER_FLAGS=$sanitizer_ldflags -DLLVM_ENABLE_LIBCXX=On -DLLVM_USE_SPLIT_DWARF=On -DLLVM_USE_SANITIZER=Memory
 ```
