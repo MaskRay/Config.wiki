@@ -12,7 +12,41 @@ Common build modes which are worth testing for fiddling with build systems.
 ```sh
 git config blame.ignoreRevsFile .git-blame-ignore-revs
 git config feature.manyFiles true
+git config core.fsmonitor true      # skips lstat of ~180k files; keep repo-local, not --global
+git config core.untrackedCache true
 ```
+
+### Fast `git log -- <path>` and `git blame`
+
+Three bottlenecks, none of them the disk.
+
+```sh
+# Changed-path Bloom filters. Do this BEFORE `git maintenance start`: a filterless graph
+# cannot be retrofitted (--changed-paths covers only new layers, --split=replace no-ops).
+rm -rf .git/objects/info/commit-graph .git/objects/info/commit-graphs
+git commit-graph write --reachable --changed-paths --max-new-filters=-1
+# check: head -c 600 .git/objects/info/commit-graph | strings | grep -E 'BIDX|BDAT'
+
+# blob:none partial clone: each absent blob is one round trip (~1/sec), so blame/log -L on
+# a cold file costs ~1s per revision. Backfill batches them (8.5min, +2.1G).
+git backfill --no-sparse --min-batch-size=50000   # git>=2.50
+
+# Pack explosion: stock incremental-repack cannot keep up (627 packs / 7.4G here).
+# BOTH keys required, .schedule alone is inert. git>=2.54.
+git maintenance start
+git config maintenance.geometric-repack.enabled true
+git config maintenance.geometric-repack.schedule daily
+git config maintenance.incremental-repack.enabled false
+```
+
+One-time cleanup, 627 packs / 7.4G -> 2 packs / 2.5G (a separate `.promisor` pack is normal):
+```sh
+rm -f .git/objects/pack/multi-pack-index  # stale MIDX stops -d from deleting packs
+git repack -a -d --keep-unreachable       # never --write-bitmap-index: aborts before -d, adds 2.3G
+```
+
+* `remote.<name>.skipFetchAll true` keeps a fork out of the hourly prefetch (and `fetch --all`)
+* `git-maintenance@hourly` fires at :19 - stop timers before timing anything (made 3.4s look like 194s)
 
 ```sh
 # lldb docs use sphinx-automodapi

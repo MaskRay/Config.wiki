@@ -52,7 +52,7 @@ If you compile with local clang+llvm, `ninja clang clangFormat clangIndex clangT
 
 ```zsh
 # link against local clang to leverage latest features
-cmake -H. -Bout/release -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=$HOME/Stable/bin/clang++ -DCMAKE_EXPORT_COMPILE_COMMANDS=On -DCMAKE_PREFIX_PATH="$HOME/llvm/out/stable;$HOME/llvm/out/stable/tools/clang" -DCMAKE_EXE_LINKER_FLAGS=-lmimalloc
+#cmake -H. -Bout/rel -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=$HOME/Stable/bin/clang++ -DCMAKE_EXPORT_COMPILE_COMMANDS=On -DCMAKE_PREFIX_PATH="/data/out/stable;/data/out/stable/tools/clang" -DCMAKE_EXE_LINKER_FLAGS=-lmimalloc
 
 # Build with the prebuilt 9.0.0 package
 cmake -H. -Bout/prebuilt-9 -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=$HOME/Stable/bin/clang++ -DCMAKE_PREFIX_PATH=$(realpath ~/llvm-prebuilt/clang+llvm-9.0.0-x86_64-linux-gnu-ubuntu-16.04)
